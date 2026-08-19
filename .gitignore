@@ -1,0 +1,121 @@
+# ============================================================
+# Python
+# ============================================================
+.venv/
+venv/
+env/
+ENV/
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ============================================================
+# Environment files / Secrets
+# ============================================================
+.env
+.env.*
+!.env.example
+
+secrets.json
+*.pem
+*.key
+*.crt
+
+# ============================================================
+# Biometric databases / generated data
+# DO NOT COMMIT USER BIOMETRIC DATA
+# ============================================================
+outputs/
+data/
+datasets/
+
+*.db
+*.sqlite
+*.sqlite3
+
+# ============================================================
+# Face / biometric images
+# DO NOT COMMIT REAL USER PHOTOS
+# ============================================================
+samples/
+
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.bmp
+*.tif
+*.tiff
+
+# ============================================================
+# AI / ML model binaries
+# Keep model weights outside normal Git history
+# ============================================================
+*.onnx
+*.caffemodel
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.weights
+*.bin
+
+# ============================================================
+# Logs / temporary files
+# ============================================================
+*.log
+logs/
+log/
+tmp/
+temp/
+*.tmp
+*.bak
+
+# ============================================================
+# Frontend - Node / React
+# ============================================================
+frontend/node_modules/
+frontend/.npm/
+frontend/.cache/
+frontend/dist/
+frontend/build/
+frontend/coverage/
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ============================================================
+# IDE / Editors
+# ============================================================
+.vscode/
+.idea/
+*.code-workspace
+
+# ============================================================
+# Operating system
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# Archives / exported project copies
+# ============================================================
+*.zip
+*.rar
+*.7z
+
+# ============================================================
+# Miscellaneous generated files
+# ============================================================
+*.swp
+*.swo

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biometric Authentication System</title>
+    <!-- React & ReactDOM (Development Version for Simple Single File Demo) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS (CDN for MVP) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #0f172a;
+            /* Slate 900 */
+            color: #e2e8f0;
+            /* Slate 200 */
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function LoginScreen({ onLogin }) {
+            const [mode, setMode] = useState('login'); // login | register
+            const [username, setUsername] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                // Client-side validation
+                if (password.length < 8) {
+                    setError('Password must be at least 8 characters');
+                    setLoading(false);
+                    return;
+                }
+
+                const endpoint = mode === 'login' ? '/login' : '/register_admin';
+
+                try {
+                    const res = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+
+                    const data = await res.json();
+
+                    if (res.ok) {
+                        if (mode === 'login') {
+                            onLogin(data.user);
+                        } else {
+                            // Register success -> Switch to login or auto-login
+                            alert("Registration successful! Please login.");
+                            setMode('login');
+                        }
+                    } else {
+                        setError(data.detail || 'Authentication failed');
+                    }
+                } catch (err) {
+                    setError('Network error. Is server running?');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex items-center justify-center p-4">
+                    <div className="glass-panel p-8 w-full max-w-md">
+                        <h2 className="text-3xl font-bold text-center mb-6">
+                            {mode === 'login' ? 'Admin Login' : 'Admin Registration'}
+                        </h2>
+
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                            <div>
+                                <label className="block text-sm font-medium text-slate-400 mb-2">Username</label>
+                                <input
+                                    type="text"
+                                    required
+                                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500"
+                                    value={username}
+                                    onChange={e => setUsername(e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-slate-400 mb-2">Password</label>
+                                <input
+                                    type="password"
+                                    required
+                                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500"
+                                    value={password}
+                                    onChange={e => setPassword(e.target.value)}
+                                />
+                                {mode === 'register' && <p className="text-xs text-slate-500 mt-1">Minimum 8 characters</p>}
+                            </div>
+
+                            {error && <div className="text-red-400 text-sm text-center bg-red-900/20 p-2 rounded">{error}</div>}
+
+                            <button disabled={loading} className="w-full btn-primary py-3 rounded-lg font-bold text-white shadow-lg disabled:opacity-50">
+                                {loading ? 'Processing...' : (mode === 'login' ? 'Login' : 'create Admin')}
+                            </button>
+                        </form>
+
+                        <div className="mt-6 text-center">
+                            <button
+                                onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}
+                                className="text-slate-400 hover:text-white text-sm underline"
+                            >
+                                {mode === 'login' ? 'Need an account? Register new Admin' : 'Back to Login'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function App() {
+            const [isAuthenticated, setIsAuthenticated] = useState(false);
+            const [currentUser, setCurrentUser] = useState(null);
+
+            const [activeTab, setActiveTab] = useState('dashboard');
+            const [users, setUsers] = useState([]);
+            const [templates, setTemplates] = useState([]);
+            const [enrollmentFiles, setEnrollmentFiles] = useState([]);
+            const [enrollStatus, setEnrollStatus] = useState(null);
+            const [verifyResult, setVerifyResult] = useState(null);
+            const [loading, setLoading] = useState(false);
+
+            // Fetch users on load if authenticated
+            useEffect(() => {
+                if (isAuthenticated) fetchUsers();
+            }, [isAuthenticated]);
+
+            const fetchUsers = async () => {
+                try {
+                    const res = await fetch('/users');
+                    const data = await res.json();
+                    setUsers(data.users || []);
+                    setTemplates(data.templates || []);
+                } catch (err) {
+                    console.error("Failed to fetch users", err);
+                }
+            };
+
+            const handleEnroll = async (e) => {
+                e.preventDefault();
+                if (enrollmentFiles.length < 3 || enrollmentFiles.length > 5) {
+                    setEnrollStatus({ type: 'error', msg: `Select 3–5 images in one submission. Currently selected: ${enrollmentFiles.length}.` });
+                    return;
+                }
+                setLoading(true);
+                setEnrollStatus(null);
+
+                const formData = new FormData(e.target);
+
+                try {
+                    const res = await fetch('/enroll', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (res.ok) {
+                        const data = await res.json();
+                        setEnrollStatus({ type: 'success', msg: `Successfully enrolled ${data.user_id}`, details: data });
+                        fetchUsers(); // Refresh list
+                        e.target.reset();
+                        setEnrollmentFiles([]);
+                    } else {
+                        const err = await res.json();
+                        setEnrollStatus({ type: 'error', msg: err.reason || err.detail || 'Enrollment failed', details: err });
+                    }
+                } catch (error) {
+                    setEnrollStatus({ type: 'error', msg: 'Network error' });
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleVerify = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                setVerifyResult(null);
+
+                const formData = new FormData(e.target);
+
+                try {
+                    const res = await fetch('/verify', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await res.json();
+                    setVerifyResult(data);
+                } catch (error) {
+                    setVerifyResult({ status: 'error', message: 'Network error or server down' });
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleDelete = async (userId) => {
+                if (!confirm(`Delete user ${userId}?`)) return;
+
+                try {
+                    await fetch(`/users/${userId}`, { method: 'DELETE' });
+                    fetchUsers();
+                } catch (err) {
+                    alert("Failed to delete");
+                }
+            }
+
+            const handleLogout = () => {
+                setIsAuthenticated(false);
+                setCurrentUser(null);
+            }
+
+            if (!isAuthenticated) {
+                return (
+                    <div className="min-h-screen">
+                        <header className="p-8 text-center absolute top-0 w-full">
+                            <h1 className="text-2xl font-bold text-slate-500">
+                                <i className="fas fa-fingerprint mr-2"></i>
+                                Biometric Auth System
+                            </h1>
+                        </header>
+                        <LoginScreen onLogin={(user) => { setIsAuthenticated(true); setCurrentUser(user); }} />
+                    </div>
+                );
+            }
+
+            return (
+                <div className="min-h-screen p-8">
+                    {/* Header */}
+                    <header className="mb-10 flex justify-between items-center">
+                        <div>
+                            <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-300">
+                                <i className="fas fa-fingerprint mr-3"></i>
+                                Biometric Dashboard
+                            </h1>
+                            <p className="text-slate-400 text-sm mt-1">Logged in as <span className="text-white font-mono">{currentUser}</span></p>
+                        </div>
+                        <button onClick={handleLogout} className="px-4 py-2 border border-slate-600 rounded hover:bg-slate-800 text-slate-300 text-sm">
+                            Logout <i className="fas fa-sign-out-alt ml-2"></i>
+                        </button>
+                    </header>
+
+                    {/* Navigation */}
+                    <div className="flex justify-center mb-8 gap-4">
+                        {['dashboard', 'enroll', 'verify'].map(tab => (
+                            <button
+                                key={tab}
+                                onClick={() => setActiveTab(tab)}
+                                className={`px-6 py-2 rounded-full font-semibold transition-all ${activeTab === tab
+                                        ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30'
+                                        : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                                    }`}
+                            >
+                                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Content Area */}
+                    <main className="max-w-4xl mx-auto">
+
+                        {/* VIEW: DASHBOARD */}
+                        {activeTab === 'dashboard' && (
+                            <div className="glass-panel p-6">
+                                <h2 className="text-2xl font-bold mb-6 flex items-center">
+                                    <i className="fas fa-users mr-3 text-blue-400"></i>
+                                    Enrolled Users ({users.length})
+                                </h2>
+
+                                {users.length === 0 ? (
+                                    <div className="text-center py-10 text-slate-500">
+                                        <i className="fas fa-folder-open text-4xl mb-3"></i>
+                                        <p>No users enrolled yet.</p>
+                                    </div>
+                                ) : (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        {templates.map(template => (
+                                            <div key={template.user_id} className="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center group">
+                                                <div className="flex items-center">
+                                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center font-bold text-white mr-3">
+                                                        {template.user_id.charAt(0).toUpperCase()}
+                                                    </div>
+                                                    <div>
+                                                        <span className="font-medium text-slate-200">{template.user_id}</span>
+                                                        <p className={`text-xs mt-1 ${template.template_status === 'ACTIVE' ? 'text-green-300' : 'text-amber-300'}`}>
+                                                            {template.template_status === 'ACTIVE' ? `Active: ${template.model_name}, ${template.embedding_dimension}D` : 'Re-enrollment required (legacy/incompatible template)'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <button onClick={() => handleDelete(template.user_id)} className="text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <i className="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* VIEW: ENROLL */}
+                        {activeTab === 'enroll' && (
+                            <div className="glass-panel p-8 max-w-lg mx-auto">
+                                <h2 className="text-2xl font-bold mb-6 text-center">Register New Identity</h2>
+                                <form onSubmit={handleEnroll} className="space-y-6">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-400 mb-2">User ID (Name)</label>
+                                        <input required name="user_id" type="text" className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 transition-colors" placeholder="e.g. JohnDoe" />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-400 mb-2">Face Images (Select 3-5 images)</label>
+                                        <div className="relative border-2 border-dashed border-slate-700 rounded-lg p-6 hover:bg-slate-800/50 transition-colors text-center cursor-pointer">
+                                            <input required name="images" type="file" accept="image/*" multiple onChange={e => setEnrollmentFiles(Array.from(e.target.files || []))} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                                            <i className="fas fa-images text-3xl text-slate-500 mb-2"></i>
+                                            <p className="text-sm text-slate-400">Click to upload or drag 3-5 images</p>
+                                        </div>
+                                        <p className={`text-sm mt-2 ${enrollmentFiles.length >= 3 && enrollmentFiles.length <= 5 ? 'text-green-300' : 'text-amber-300'}`}>Selected: {enrollmentFiles.length} / 3–5 required</p>
+                                        {enrollmentFiles.length > 0 && <p className="text-xs text-slate-500 mt-1 truncate">{enrollmentFiles.map(file => file.name).join(', ')}</p>}
+                                    </div>
+
+                                    <button disabled={loading || enrollmentFiles.length < 3 || enrollmentFiles.length > 5} className="w-full btn-primary py-3 rounded-lg font-bold text-white shadow-lg disabled:opacity-50">
+                                        {loading ? <i className="fas fa-spinner fa-spin"></i> : 'Complete Enrollment'}
+                                    </button>
+                                </form>
+
+                                {enrollStatus && (
+                                    <div className={`mt-6 p-4 rounded-lg ${enrollStatus.type === 'success' ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}`}>
+                                      <div className="flex items-center">
+                                        <i className={`fas ${enrollStatus.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-3`}></i>
+                                        {enrollStatus.msg}
+                                      </div>
+                                      {enrollStatus.details && <div className="text-xs mt-3 space-y-1 text-slate-200">
+                                        <p>Received: {enrollStatus.details.images_received ?? 0}; used: {enrollStatus.details.images_used ?? 0}; template: {String(enrollStatus.details.template_generated)}</p>
+                                        {enrollStatus.details.average_quality != null && <p>Average quality: {enrollStatus.details.average_quality}; model: {enrollStatus.details.embedding_model} ({enrollStatus.details.embedding_dimension}D)</p>}
+                                        {enrollStatus.details.per_image_quality && enrollStatus.details.per_image_quality.map((item, index) => <p key={index}>Image {index + 1}: {item.status} — {item.reason} (quality {item.quality_score ?? 'N/A'}, blur {item.blur_score?.toFixed?.(1) ?? 'N/A'}, brightness {item.brightness_score?.toFixed?.(1) ?? 'N/A'}, faces {item.face_count ?? 'N/A'})</p>)}
+                                      </div>}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* VIEW: VERIFY */}
+                        {activeTab === 'verify' && (
+                            <div className="grid md:grid-cols-2 gap-8">
+                                <div className="glass-panel p-8">
+                                    <h2 className="text-2xl font-bold mb-6">Verify Identity</h2>
+                                    <p className="text-slate-400 mb-6 text-sm">Upload an image to compare against the biometric database.</p>
+
+                                    <form onSubmit={handleVerify} className="space-y-6">
+                                        <div className="relative border-2 border-dashed border-slate-700 rounded-lg p-10 hover:bg-slate-800/50 transition-colors text-center cursor-pointer">
+                                            <input required name="image" type="file" accept="image/*" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                                            <div className="flex flex-col items-center">
+                                                <div className="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center mb-4">
+                                                    <i className="fas fa-camera text-2xl text-blue-400"></i>
+                                                </div>
+                                                <p className="text-lg font-medium text-slate-300">Upload Image</p>
+                                                <p className="text-xs text-slate-500 mt-1">Supports JPG, PNG</p>
+                                            </div>
+                                        </div>
+
+                                        <button disabled={loading} className="w-full btn-primary py-3 rounded-lg font-bold text-white shadow-lg disabled:opacity-50">
+                                            {loading ? 'Processing...' : 'Verify Identity'}
+                                        </button>
+                                    </form>
+                                </div>
+
+                                {/* Results Panel */}
+                                <div>
+                                    {verifyResult ? (
+                                        <div className={`glass-panel p-8 h-full flex flex-col justify-center items-center text-center animate-pulse-once`}>
+                                            <div className={`w-24 h-24 rounded-full flex items-center justify-center mb-6 text-4xl shadow-2xl ${verifyResult.authentication_decision === 'MATCH'
+                                                    ? 'bg-green-500 text-white shadow-green-500/50'
+                                                    : verifyResult.authentication_decision === 'UNKNOWN' ? 'bg-yellow-500 text-white shadow-yellow-500/50' 
+                                                    : 'bg-red-500 text-white shadow-red-500/50'
+                                                }`}>
+                                                <i className={`fas ${verifyResult.authentication_decision === 'MATCH' ? 'fa-check' : verifyResult.authentication_decision === 'UNKNOWN' ? 'fa-question' : 'fa-times'}`}></i>
+                                            </div>
+
+                                            <h3 className="text-3xl font-bold mb-2">
+                                                {verifyResult.authentication_decision === 'MATCH' ? 'Access Granted' : verifyResult.authentication_decision === 'UNKNOWN' ? 'Unknown' : 'Access Denied'}
+                                            </h3>
+                                            
+                                            <p className="text-sm text-slate-400 mb-4">{verifyResult.authentication_reason}</p>
+
+                                            {verifyResult.authentication_decision === 'MATCH' && verifyResult.best_match && (
+                                                <div className="mb-6">
+                                                    <p className="text-slate-400 uppercase text-xs tracking-wider">Identified As</p>
+                                                    <p className="text-xl text-blue-300 font-mono mt-1">{verifyResult.best_match.user_id}</p>
+                                                </div>
+                                            )}
+
+                                            <div className="w-full bg-slate-700 h-4 rounded-full overflow-hidden relative">
+                                                <div
+                                                    className={`h-full transition-all duration-1000 ${verifyResult.authentication_decision === 'MATCH' ? 'bg-green-400' : 'bg-blue-400'}`}
+                                                    style={{ width: `${(verifyResult.top1_similarity || 0) * 100}%` }}
+                                                ></div>
+                                            </div>
+                                            <div className="flex justify-between w-full text-xs text-slate-500 mt-2 font-mono">
+                                                <span>Similarity: {(verifyResult.top1_similarity || 0).toFixed(4)}</span>
+                                                <span>Threshold: {verifyResult.threshold}</span>
+                                            </div>
+                                            <div className="flex justify-between w-full text-xs text-slate-500 mt-1 font-mono">
+                                                <span>Confidence: {(verifyResult.confidence_score || 0).toFixed(4)} ({verifyResult.confidence_level})</span>
+                                                <span>Margin: {verifyResult.margin_available ? verifyResult.margin_score.toFixed(4) : 'N/A'} ({verifyResult.margin_status})</span>
+                                            </div>
+                                            {!verifyResult.margin_available && <p className="w-full text-xs text-amber-300 mt-3">{verifyResult.margin_reason}</p>}
+                                            {verifyResult.active_template_count != null && <p className="w-full text-xs text-slate-500 mt-2">Compatible templates: {verifyResult.active_template_count}; legacy/incompatible templates skipped: {verifyResult.legacy_or_incompatible_template_count}</p>}
+                                        </div>
+                                    ) : (
+                                        <div className="h-full border-2 border-dashed border-slate-800 rounded-2xl flex items-center justify-center text-slate-600">
+                                            <p>Result will appear here</p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                    </main>
+
+                    <footer className="mt-20 text-center text-slate-600 text-sm">
+                        <p>Biometric Authentication MVP • Powered by ArcFace & OpenCV</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
