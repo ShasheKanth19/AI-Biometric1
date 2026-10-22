@@ -101,7 +101,11 @@ def startup():
 
     sess, input_name = load_onnx(onnx_path)
     detector = load_dnn_detector(proto_path, caffemodel_path)
-    landmark_detector = load_landmark_detector(landmark_model_path)
+    landmark_detector = load_landmark_detector(
+        landmark_model_path,
+        score_threshold=config.LANDMARK_SCORE_THRESHOLD,
+        nms_threshold=config.LANDMARK_NMS_THRESHOLD,
+    )
 
     print("[SUCCESS] Models loaded successfully")
 
@@ -111,6 +115,43 @@ def startup():
 def read_image(file: UploadFile):
     data = np.frombuffer(file.file.read(), np.uint8)
     return cv2.imdecode(data, cv2.IMREAD_COLOR)
+
+
+def check_image_pipeline(img):
+    """Run the non-mutating enrollment/verification gates for one image."""
+    if img is None:
+        return {"status": "FAIL", "reason": "Invalid/corrupt image"}
+
+    metrics, _ = assess_image_quality(img, detector)
+    if metrics["status"] == "FAIL":
+        return metrics
+
+    landmark_result = detect_face_with_landmarks(img, landmark_detector)
+    if landmark_result is None:
+        return {
+            **metrics,
+            "status": "FAIL",
+            "reason": "5-point landmark detection failed",
+            "landmark_score_threshold": config.LANDMARK_SCORE_THRESHOLD,
+        }
+    _, landmarks, landmark_score = landmark_result
+    aligned_face = align_face(img, landmarks)
+    if aligned_face is None:
+        return {**metrics, "status": "FAIL", "reason": "5-point face alignment failed"}
+    return {
+        **metrics,
+        "status": "PASS",
+        "reason": "Ready for enrollment or verification",
+        "landmark_score": round(float(landmark_score), 4),
+        "landmark_score_threshold": config.LANDMARK_SCORE_THRESHOLD,
+        "aligned_face_size": list(aligned_face.shape[:2]),
+    }
+
+
+@app.post("/check-image")
+async def check_image(image: UploadFile = File(...)):
+    """Preflight a photo using the same gates as enrollment and verification."""
+    return {"filename": image.filename, **check_image_pipeline(read_image(image))}
 
 # -----------------------------
 # ENROLL USER (multi-image, Section 15/17)

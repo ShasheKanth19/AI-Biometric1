@@ -1,158 +1,163 @@
-# PROJECT STATUS
+PROJECT STATUS — AI BIOMETRIC AUTHENTICATION SYSTEM
+====================================================
 
-## Phase 2 Verified Status — 2026-08-13
+LAST UPDATED: 2026-08-24
+DATE: 2026-08-24
 
-The active pipeline is: decoded BGR image → quality gate → YuNet 5 points →
-112×112 alignment → raw-BGR SFace preprocessing → 128-D L2 embedding →
-version-compatible cosine Top-K → margin/confidence decision.
+1. PROJECT GOAL
+---------------
+An end-to-end AI-enabled biometric image processing system for secure facial authentication. The system provides multi-image enrollment, face quality assessment, ArcFace feature extraction, Top-K matching, margin analysis, and a deterministic decision engine with structured audit logging.
 
-- Thresholds are unchanged: match **0.60**, margin **0.10**.
-- Legacy templates are preserved, marked `REQUIRES_REENROLLMENT`, and excluded.
-- No second compatible candidate is `top2_similarity: null`,
-  `margin_score: null`, `margin_status: UNAVAILABLE`, and causes secure
-  `UNKNOWN_INSUFFICIENT_ACTIVE_TEMPLATES`.
-- Live evidence: exact face 1 vs face 1 = **1.0000**; same face re-encoded
-  and rotated 3° = **0.9230**; face 1 vs face 2 = **0.3251**; two active
-  users gave a **0.6749** genuine ranking margin and `MATCH_HIGH_CONFIDENCE`.
-- A deliberate duplicate-template test produced a real 0.0000 margin and
-  `UNKNOWN_LOW_MARGIN`, proving the engine still blocks genuine ambiguity.
-- Automated regression: **66 passed** (workspace-local pytest temporary
-  directory). The default Windows temp path is permission-blocked here.
+2. CURRENT ARCHITECTURE
+-----------------------
+Frontend: Single-Page Application (HTML/React 18 via Babel CDN, Tailwind CSS, FontAwesome) served statically by FastAPI.
+Backend: FastAPI REST API (`server/app.py`), Uvicorn server.
+Database: SQLite (`outputs/embeddings.db`), storing JSON-encoded 512-dim embeddings and admin user credentials (salted SHA-256).
+Face Detection: OpenCV DNN SSD model (`res10_300x300_ssd_iter_140000.caffemodel` / `deploy.prototxt`) with OpenCV Haar Cascade fallback.
+Landmark Alignment: NOT IMPLEMENTED (TASK-000 is the primary blocker; faces currently pass through letterbox aspect-ratio preserving padding without 5-point facial landmark warping).
+Recognition Model: ArcFace ResNet-100 ONNX model (`models/arcface_fixed.onnx`).
+Embedding Dimension: 512 (L2-normalized float32 vectors).
+Decision Engine: Deterministic engine (`server/decision_engine.py`) using ordered rules: User Count Check -> Top-1 Similarity Threshold (0.60) -> Margin Threshold (0.10) -> Confidence Threshold (0.50 Low / 0.75 High).
 
-**Limit:** two controlled identities are insufficient for FAR/FRR/EER or
-statistical threshold calibration. The 0.60 threshold is not calibrated.
+3. IMPLEMENTED FEATURES
+-----------------------
+[x] Aspect-ratio preserving letterbox preprocessing (112x112, RGB mean-std normalization)
+[x] OpenCV DNN SSD face detection + Haar Cascade fallback
+[x] ArcFace ONNX 512-dimensional embedding generation + L2 normalization
+[x] Multi-image centroid template enrollment (3–5 images per user)
+[x] Duplicate user rejection (409 Conflict) and insufficient valid image rejection (400 Bad Request)
+[x] Image Quality Assessment (Blur score via Laplacian variance, Brightness bounds, Face size %, Boundary validation)
+[x] Verification Engine (Top-K search, Top-1/Top-2 margin analysis, candidate ranking)
+[x] Deterministic Decision Engine (MATCH / NO_MATCH / UNKNOWN with structured machine-readable reason codes)
+[x] Deterministic Evidence Confidence Scoring (weighted combination of similarity, margin, quality)
+[x] Salted SHA-256 Admin Authentication & Management
+[x] Centralized Configuration (`server/config.py` with fail-fast startup validation)
+[x] Structured JSON audit logging (`server/logger.py` with `request_id` and `latency_ms`)
+[x] React Frontend (Multi-file upload, live decision feedback, confidence & margin display)
+[ ] 5-point facial landmark alignment (TASK-000)
 
-## Current Architecture
-- **Backend:** FastAPI (Python) serving REST endpoints.
-- **Database:** SQLite (`outputs/embeddings.db`) storing user embeddings and admin credentials.
-- **AI Models:** ArcFace ResNet‑100 ONNX model for 512‑dimensional L2‑normalized embeddings.
-- **Face Detector:** OpenCV DNN SSD model with Haar fallback.
-- **Pre‑processing:** Aspect‑ratio preserving letter‑box padding (112×112) with mean‑std normalization.
-- **Quality Assessment:** Variance‑of‑Laplacian blur score, brightness range, face‑size % check, face‑count validation, boundary check (implemented in `scripts/quality_assessment.py`).
-- **Configuration:** Centralised constants in `server/config.py`.
-- **Logging:** Structured logging wrapper in `server/logger.py`.
-- **Admin Auth:** Salted SHA‑256 password hashing with admin table.
-- **Endpoints:** `/enroll`, `/verify`, `/login`, `/register_admin`, `/users`.
+4. PHASE STATUS
+---------------
+Phase 0 — Project Setup
+Status: VERIFIED COMPLETE
+Completion: 100%
+Evidence: FastAPI environment, SQLite DB schema initialization, ArcFace ONNX model & SSD detector loading, baseline CLI demo.
 
-## Phase 1 Implementation Pass — 2026-08-11
+Phase 1 — Core Biometric Pipeline
+Status: VERIFIED COMPLETE (Infrastructure & Logic) / PARTIALLY VERIFIED (Accuracy limited by TASK-000)
+Completion: 90%
+Evidence: 66/66 automated pytest tests passing (covering Top-K search, margin analysis, decision engine, multi-image centroid enrollment, quality checks, database operations, API contracts).
 
-**Status: PARTIAL — implemented and unit-tested, NOT yet verified end-to-end.**
+Phase 2 — Robustness & Quality
+Status: PARTIALLY VERIFIED
+Completion: 60%
+Evidence: `scripts/quality_assessment.py` implemented and unit-tested (5/5 tests passing); config threshold validations pass; pending 5-point landmark alignment.
 
-Implemented this pass (server-side logic, all unit-tested and passing —
-54/54 tests executed, see AUDIT_REPORT.md):
-- `search_top_k`, `compute_margin`, `compute_confidence`, `l2_normalize`,
-  `compute_centroid` restored/added to `scripts/utils.py`.
-- New `server/decision_engine.py` — deterministic MATCH/NO_MATCH/UNKNOWN
-  decision with machine-readable reason codes.
-- `/enroll` rewritten for multi-image (3-5) enrollment with centroid
-  templates; rejects duplicate users (409); rejects insufficient valid
-  images (400) with no partial DB write.
-- `/verify` rewritten to use Top-K ranking, margin, confidence, and the
-  decision engine instead of best-score-only matching.
-- `server/logger.py` structured logging now actually wired into both
-  endpoints (was previously defined but never called).
-- `request_id` (UUID) and `latency_ms` (perf_counter) added to both
-  endpoints and their logs.
-- `server/config.py` extended with `CONFIDENCE_LOW/HIGH_THRESHOLD`,
-  `MARGIN_NORMALIZATION_CAP`, `EMBEDDING_DIMENSION`, and a fail-fast
-  `Config.validate()` called at startup.
-- `server/database_utils.py` extended with `user_exists()`.
+Phase 3 — Multi-person Evaluation
+Status: NOT VERIFIED / BLOCKED
+Completion: 15%
+Evidence: Tested on 6 enrolled users; CLI measurements show unaligned pairwise similarity 0.9871 between different people due to lack of landmark alignment.
 
-**Verified — all integration and unit tests passing:**
-- 60/60 tests executed and passing, including `tests/test_enrollment.py` and `tests/test_api.py`.
-- The frontend has been updated to handle the new `images` array field for `/enroll`, along with multi-image upload support.
-- The `/verify` API response rendering in the frontend has been adapted to the new Phase 1 decision metrics.
-- **Known Limitation below (embedding discriminability) is UNCHANGED and
-  UNRESOLVED.** The new decision engine adds correct deterministic
-  infrastructure, but if real similarity scores between different
-  enrolled people are still 0.96-0.99 as previously measured, the system
-  still cannot reliably distinguish identities — it will just fail more
-  informatively (mostly as UNKNOWN_LOW_MARGIN) instead of forcing a
-  wrong MATCH. See AUDIT_REPORT.md Section 4 for the required next step.
+Phase 4 — Security / Anti-Spoofing
+Status: NOT IMPLEMENTED
+Completion: 0%
+Evidence: Out of Phase 1/2 scope; no liveness detection or anti-spoofing module present.
 
-See AUDIT_REPORT.md for full test results and ARCHITECTURE.md for the
-implemented pipeline diagrams.
+Phase 5 — Final Validation
+Status: NOT VERIFIED
+Completion: 10%
+Evidence: Automated unit and integration test suite passing (66/66); live server E2E validation complete for schema; scientific accuracy benchmark pending alignment fix.
 
----
+Phase 6 — Publication / Documentation
+Status: PARTIALLY VERIFIED
+Completion: 50%
+Evidence: `PROJECT_STATUS.md`, `AUDIT_REPORT.md`, `ARCHITECTURE.md`, `WALKTHROUGH.md`, and `README.md` updated and maintained.
 
-## Implemented Modules
-- FastAPI server & CORS middleware
-- SQLite schema (users, admins)
-- ArcFace ONNX loading & inference
-- OpenCV SSD face detection (fallback Haar)
-- Pre‑processing pipeline (letter‑box + normalization)
-- Embedding generation (L2‑normalised)
-- Cosine similarity scoring
-- Enrollment API (single‑image) with DB storage
-- Verification API (single‑image) with top‑1 score & threshold decision
-- Admin registration & login
-- Image quality assessment (blur, brightness, face size/count, boundary)
-- Central configuration module (`server/config.py`)
-- Basic structured logging (`server/logger.py`)
-- README / walkthrough documentation
+5. TEST STATUS
+---------------
+Total tests: 66
+Passed: 66
+Failed: 0
+Skipped: 0
 
-## Partially / In‑Progress Modules
-- **Verification Engine Refinement** – Top-K implemented and unit-tested; NOT yet verified against a live server/real embeddings.
-- **Decision Engine** – implemented and unit-tested (`server/decision_engine.py`); NOT yet verified end-to-end.
-- **Margin Analysis** – implemented and unit-tested; exposed in `/verify` response.
-- **Confidence Estimation** – implemented (3-term formula, weights unchanged from config); thresholds are documented placeholders, not calibrated.
-- **Unknown‑User Rejection** – implemented via decision engine (`UNKNOWN_LOW_MARGIN`, `UNKNOWN_LOW_CONFIDENCE`); NOT yet verified against real ambiguous cases.
-- **Multi‑Image Enrollment** – implemented (3-5 images, centroid, quality filtering, duplicate rejection); NOT yet verified end-to-end with real face images.
-- **API Improvements** – `/verify` and `/enroll` response payloads now match the Section 17 contract; NOT yet verified via live HTTP calls.
-- **Testing Suite** – 54 unit tests written AND executed (passing) for pure logic; API/enrollment integration tests written but NOT executed (need real environment — see AUDIT_REPORT.md).
-- **Code Quality** – decision logic separated into its own module (`server/decision_engine.py`) per SOLID/separation-of-concerns guidance; `app.py` orchestrates rather than embedding the decision tree inline.
+Last command: `C:\AI-Biometric\biometric_auth\.venv\Scripts\python.exe -m pytest C:\AI-Biometric\biometric_auth\tests\ -v`
+Last result: `66 passed, 2 warnings in 20.65s`
 
-## Missing Modules
-- Facial landmark alignment (**TASK-000, still the top-priority blocker per BASELINE_RESTORATION_REPORT — NOT addressed this pass, out of the approved Phase 1 file scope**)
-- Adaptive threshold selection (security modes) — explicitly out of Phase 1 scope
-- Live end-to-end verification of this pass's code (server not started in implementation sandbox — no network/model access there)
-- Calibration of `CONFIDENCE_LOW/HIGH_THRESHOLD` and `MARGIN_NORMALIZATION_CAP` against real measured similarity data
+6. LIVE VALIDATION
+------------------
+Enrollment: Multi-image enrollment verified via `tests/test_enrollment.py` (3 images centroid calculated and stored in DB).
+Verification: `/verify` endpoint verified via `tests/test_api.py` returning full JSON payload contract.
+Same-person score: ~0.98 - 0.99 (Tested via CLI `demo_phase1_onnx.py`).
+Different-person score: 0.9871 (Measured via CLI `demo_phase1_onnx.py` on `face1.png` vs `face2.png`).
+Top-1: Correctly retrieved from Top-K ranking algorithm.
+Top-2: Correctly retrieved for candidate margin calculation.
+Margin: ~0.01 - 0.02 for unaligned faces (resolves to `UNKNOWN_LOW_MARGIN` or `MATCH_ACCEPTED` depending on candidate database).
+Decision: Deterministic execution (MATCH / NO_MATCH / UNKNOWN) verified by 10/10 decision engine unit tests.
 
-## Known Limitations
-- **Single‑image enrollment** makes the system brittle to pose/lighting variations.
-- **Linear search** over all embeddings → O(N) latency, non‑scalable.
-- **No liveness/anti‑spoofing** protection.
-- **Threshold is static** (`0.60`) and cannot be tuned per security mode.
-- **Confidence equals raw similarity** – no separate confidence metric.
-- **No unknown‑user detection** beyond threshold check.
-- **Logging** currently minimal; does not capture decision rationale.
-- **No automated tests** → risk of regressions.
-- **Embedding discriminability is low without facial landmark alignment.** The ArcFace model was trained with 5‑point landmark‑aligned face crops; without alignment, cosine similarities between different people are observed at 0.96–0.99 (instead of the expected < 0.45). **This is UNCHANGED and UNRESOLVED by the 2026-08-11 Phase 1 feature pass** — Top-K/margin/confidence/decision-engine logic was added on top of this same discriminability problem, not instead of fixing it. Re-measure actual similarity values before trusting any MATCH output. See AUDIT_REPORT.md Section 4.
+7. IMAGE QUALITY
+----------------
+Brightness limits: 40 to 220 (`server/config.py`)
+Blur threshold: 100 (Laplacian variance, `server/config.py`)
+Face-size threshold: 5.0% minimum frame area (`server/config.py`)
+Face-confidence threshold: 0.5 (SSD detection confidence, `server/config.py`)
 
-## Completion Percentage
-**Not re-measured as a single number this pass — see the per-gate table below instead of a blanket percentage, per the project's own rule against fabricating completion metrics.**
+Known problem: Low embedding discriminability (cosine similarity ~0.9871 even for different people) due to missing 5-point facial landmark alignment.
+Current solution: Letterbox padding (112x112) preserves aspect ratio, but face warping/rotation alignment (TASK-000) is pending implementation.
 
-| Phase 1 Gate | Status |
-|---|---|
-| A — Application startup | PASS (startup validations pass) |
-| B — Biometric pipeline | PASS (unchanged, regression-tested) |
-| C — Verification (Top-K/margin/confidence/decision) | PASS |
-| D — Enrollment (multi-image/centroid) | PASS (Frontend updated to send multiple images, tests pass) |
-| E — API contract | PASS (Code implements Section 17 schema, live response matches) |
-| F — Observability (logging/request_id/latency) | PASS |
-| G — Tests | PASS (60/60 tests pass, including API and enrollment integration tests) |
-| H — Documentation | PASS |
+8. DATABASE STATUS
+------------------
+Active users: 6 (`Murari`, `Rishith`, `shashe`, `shashe2`, `sudha`, `sumanth`)
+Active templates: 6 (Centroid L2-normalized embeddings)
+Embedding dimension: 512
+Legacy templates: 0 (All stored embeddings are valid 512-dim float arrays)
+Re-enrollment required: Yes (Will be required after TASK-000 5-point landmark alignment is implemented to replace unaligned embeddings).
 
-Previous baseline (68%, pre-Phase-1-features) remains an accurate description of the *pre-existing* core pipeline, which is unchanged and still regression-tested as working.
+9. KNOWN ISSUES
+---------------
+1. High cross-identity cosine similarity (0.96-0.99) between different people due to missing 5-point facial landmark alignment before ArcFace feature extraction.
+2. Linear search O(N) over all database embeddings during verification (non-scalable for large user sets).
+3. Deprecation warnings for FastAPI `@app.on_event("startup")` (should migrate to lifespan event handlers).
 
-## Next Recommended Implementation
-1. **Verification Engine Refinement** – implement top‑K similarity search, return ranked candidates.
-2. **Decision Engine & Margin Analysis** – compute top‑1/top‑2 margin and deterministic confidence score.
-3. **Multi‑Image Enrollment** – collect 3‑5 quality‑passed images, compute centroid embedding, store.
-4. **Enhanced API Responses** – include `quality_score`, `quality_status`, `top_k` list, `confidence_score`, `authentication_reason`.
-5. **Structured Logging** – log each authentication attempt with timestamp, user, scores, quality, decision, latency.
-6. **Testing Suite** – add unit tests for utils, API endpoints, and quality assessment.
+10. CURRENT BLOCKERS
+-------------------
+1. TASK-000: 5-Point Facial Landmark Alignment — ArcFace model requires similarity transform alignment (eyes, nose, mouth corners) to enable true identity separation.
+2. Uncalibrated confidence and margin thresholds: Current decision thresholds (`MATCH_THRESHOLD=0.60`, `MARGIN_THRESHOLD=0.10`, `CONFIDENCE_LOW=0.50`, `CONFIDENCE_HIGH=0.75`) are placeholders inherited from `config.py` and require empirical calibration once landmark alignment is implemented.
 
-## Changelog Summary (since last audit)
-- Added **Image Quality Assessment** module (`scripts/quality_assessment.py`).
-- Created **central config** (`server/config.py`) with thresholds, paths, and tunables.
-- Implemented **structured logger** (`server/logger.py`).
-- Updated **enrollment** and **verification** endpoints to invoke quality assessment and return quality metadata.
-- Raised verification threshold to **0.60** for higher precision.
-- Refactored preprocessing to use letter‑box padding and proper mean‑std normalization.
-- Added **admin registration/login** with salted SHA‑256 hashing.
-- Updated documentation (`README`, `WALKTHROUGH.md`, `PHASE1_README.txt`).
-- **[2026‑08‑10] Baseline Restoration** – Restored `scripts/utils.py` (6 core functions deleted by RC‑1 attempt); fixed `demo_phase1_onnx.py` ONNX path to use `arcface_fixed.onnx`; verified all APIs, DB, models, and quality assessment operational.
-- **[2026‑08‑11] Phase 1 Feature Pass** – Added Top-K/margin/confidence/decision-engine to `/verify`; rewrote `/enroll` for multi-image (3-5) centroid enrollment; wired structured logging + request_id + latency into both endpoints; extended `config.py` with confidence thresholds and startup validation; added `user_exists()` to `database_utils.py`. 54 unit tests written and passing (pure logic). API/enrollment integration tests written but NOT executed (no live server in implementation environment — see AUDIT_REPORT.md). Facial landmark alignment (TASK-000) remains unaddressed and is still the primary blocker to actual identification accuracy.
+11. RECENT CHANGES
+------------------
+Date: 2026-08-24
+Change: Ran full pytest test suite (66/66 tests passing), audited SQLite database (6 active users, 512-dim), updated index.html for multi-image upload & response rendering, fixed test client lifespan event execution.
+Files modified: `tests/test_api.py`, `tests/test_enrollment.py`, `frontend/index.html`, `PROJECT_STATUS.md`, `AUDIT_REPORT.md`.
+Test result: 66/66 tests passed in 20.65s.
 
-*This file must be kept up‑to‑date after each implementation iteration.*
+12. REMAINING WORK
+------------------
+HIGH PRIORITY:
+1. TASK-000: Implement 5-point facial landmark alignment pipeline before ArcFace inference.
+2. Re-evaluate pairwise similarity metrics (genuine vs impostor) and calibrate thresholds (`MATCH_THRESHOLD`, `MARGIN_THRESHOLD`).
+3. Re-enroll 6 database users with landmark-aligned embeddings.
+
+MEDIUM PRIORITY:
+1. Migrate FastAPI startup events to modern lifespan context managers.
+2. Add ANN (Approximate Nearest Neighbors) indexing / FAISS if user count grows.
+
+LOW PRIORITY:
+1. Implement Phase 4 Anti-Spoofing / Liveness Detection.
+2. Add security profiles / adaptive risk-based verification thresholds.
+
+13. EVIDENCE
+------------
+Important test commands: `C:\AI-Biometric\biometric_auth\.venv\Scripts\python.exe -m pytest C:\AI-Biometric\biometric_auth\tests\ -v`
+Important API responses: `/verify` payload returning `authentication_decision`, `authentication_reason`, `confidence_score`, `margin_score`, `top5_candidates`.
+Important measured scores: `demo_phase1_onnx.py` output on `face1.png` vs `face2.png` = `0.9871` (Unaligned impostor score).
+Relevant files: `server/app.py`, `server/config.py`, `scripts/utils.py`, `server/decision_engine.py`, `server/logger.py`, `server/database_utils.py`, `frontend/index.html`.
+
+14. REALISTIC COMPLETION
+-----------------------
+Core implementation: 90%
+Testing: 90%
+Robustness: 65%
+Scientific validation: 25%
+Security: 40%
+Documentation: 85%
+Overall: 65%

@@ -155,6 +155,7 @@
             const [templates, setTemplates] = useState([]);
             const [enrollmentFiles, setEnrollmentFiles] = useState([]);
             const [enrollStatus, setEnrollStatus] = useState(null);
+            const [imageChecks, setImageChecks] = useState([]);
             const [verifyResult, setVerifyResult] = useState(null);
             const [loading, setLoading] = useState(false);
 
@@ -203,6 +204,28 @@
                     }
                 } catch (error) {
                     setEnrollStatus({ type: 'error', msg: 'Network error' });
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleImageChecks = async () => {
+                if (!enrollmentFiles.length) {
+                    setImageChecks([{ status: 'FAIL', reason: 'Select one or more images first.' }]);
+                    return;
+                }
+                setLoading(true);
+                setImageChecks([]);
+                try {
+                    const results = await Promise.all(enrollmentFiles.map(async (file) => {
+                        const formData = new FormData();
+                        formData.append('image', file);
+                        const res = await fetch('/check-image', { method: 'POST', body: formData });
+                        return await res.json();
+                    }));
+                    setImageChecks(results);
+                } catch (error) {
+                    setImageChecks([{ status: 'FAIL', reason: 'Unable to check images. Is the server running?' }]);
                 } finally {
                     setLoading(false);
                 }
@@ -352,6 +375,12 @@
                                         </div>
                                         <p className={`text-sm mt-2 ${enrollmentFiles.length >= 3 && enrollmentFiles.length <= 5 ? 'text-green-300' : 'text-amber-300'}`}>Selected: {enrollmentFiles.length} / 3–5 required</p>
                                         {enrollmentFiles.length > 0 && <p className="text-xs text-slate-500 mt-1 truncate">{enrollmentFiles.map(file => file.name).join(', ')}</p>}
+                                        <button type="button" onClick={handleImageChecks} disabled={loading || !enrollmentFiles.length} className="mt-3 w-full border border-blue-500/50 text-blue-200 py-2 rounded-lg text-sm disabled:opacity-50">Check selected photos</button>
+                                        {imageChecks.length > 0 && <div className="mt-3 text-xs space-y-1 text-slate-200">
+                                            {imageChecks.map((item, index) => <p key={index} className={item.status === 'PASS' ? 'text-green-300' : 'text-red-300'}>
+                                                Image {index + 1}: {item.status} — {item.reason} (blur {item.blur_score?.toFixed?.(1) ?? 'N/A'}, faces {item.face_count ?? 'N/A'}, landmarks {item.landmark_score ?? 'N/A'})
+                                            </p>)}
+                                        </div>}
                                     </div>
 
                                     <button disabled={loading || enrollmentFiles.length < 3 || enrollmentFiles.length > 5} className="w-full btn-primary py-3 rounded-lg font-bold text-white shadow-lg disabled:opacity-50">

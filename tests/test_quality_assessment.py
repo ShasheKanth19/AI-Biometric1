@@ -8,6 +8,17 @@ import cv2
 from scripts.quality_assessment import assess_image_quality
 
 
+class _SingleFaceNet:
+    """Minimal SSD-shaped detector result for quality-gate unit tests."""
+    def setInput(self, _blob):
+        pass
+
+    def forward(self):
+        # confidence, x1, y1, x2, y2: a centered 50%-of-frame face box
+        detection = np.array([0, 0, 0.99, 0.25, 0.25, 0.75, 0.75], dtype=np.float32)
+        return detection.reshape(1, 1, 1, 7)
+
+
 def test_no_face_image_rejected():
     blank = np.full((400, 400, 3), 127, dtype=np.uint8)
     metrics, face = assess_image_quality(blank, net=None)
@@ -41,3 +52,15 @@ def test_metrics_dict_has_required_keys():
     metrics, _ = assess_image_quality(blank, net=None)
     for key in ["blur_score", "brightness_score", "face_count", "status", "reason"]:
         assert key in metrics
+
+
+def test_blur_is_measured_on_detected_face_not_smooth_background():
+    image = np.full((400, 400, 3), 127, dtype=np.uint8)
+    # A sharp checkerboard face on a deliberately smooth background.
+    checker = (np.indices((200, 200)).sum(axis=0) % 2 * 255).astype(np.uint8)
+    image[100:300, 100:300] = cv2.cvtColor(checker, cv2.COLOR_GRAY2BGR)
+
+    metrics, _ = assess_image_quality(image, net=_SingleFaceNet())
+
+    assert metrics["status"] == "PASS"
+    assert metrics["blur_score"] >= 100

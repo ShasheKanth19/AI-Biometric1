@@ -26,6 +26,12 @@ class Config:
     MIN_BLUR_SCORE = 100
     MIN_FACE_SIZE_PCT = 5.0
     MIN_FACE_CONFIDENCE = 0.5
+    # YuNet's landmark confidence is independent from the SSD quality-gate
+    # confidence above.  0.90 rejected clear, frontal real photos during
+    # validation; 0.60 still rejects low-confidence detections while allowing
+    # usable faces to reach the alignment stage.
+    LANDMARK_SCORE_THRESHOLD = 0.60
+    LANDMARK_NMS_THRESHOLD = 0.30
     
     # Enrollment
     MIN_ENROLL_IMAGES = 3

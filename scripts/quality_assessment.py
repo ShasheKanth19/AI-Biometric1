@@ -22,9 +22,10 @@ def assess_image_quality(img, net=None, conf_thresh=0.5):
     else:
         brightness_status = "Normal"
 
-    # 2. Blur Detection (Variance of Laplacian)
+    # 2. Provisional blur metric.  The final gate is deliberately evaluated
+    # on the detected face crop below: a smooth wall/background should not
+    # make an otherwise sharp face fail enrollment.
     blur_score = cv2.Laplacian(gray, cv2.CV_64F).var()
-    blur_status = "FAIL" if blur_score < 100 else "PASS"
 
     # 3. Face Count Validation
     face_boxes = []
@@ -72,6 +73,15 @@ def assess_image_quality(img, net=None, conf_thresh=0.5):
     x1, y1 = max(0, x1), max(0, y1)
     x2, y2 = min(w, x2), min(h, y2)
     
+    # Blur must be judged on the biometric subject, not the entire frame.
+    face_gray = gray[y1:y2, x1:x2]
+    if face_gray.size == 0:
+        metrics.update({"status": "FAIL", "reason": "Invalid face crop"})
+        return metrics, None
+    blur_score = cv2.Laplacian(face_gray, cv2.CV_64F).var()
+    metrics["blur_score"] = float(blur_score)
+    blur_status = "FAIL" if blur_score < 100 else "PASS"
+
     # 5. Face Size Validation (must be at least 5% of frame)
     face_area = (x2 - x1) * (y2 - y1)
     face_size_pct = (face_area / img_area) * 100
