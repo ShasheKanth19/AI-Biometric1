@@ -1,0 +1,8 @@
+{
+  "original_test_isolation": "PARTIAL: DB fixture isolated, default API clients are not",
+  "copy": "/workspace/g0-audit-20261023/isolated_checkout",
+  "production_db": "/workspace/AI-Biometric1/outputs/embeddings.db",
+  "full_audit_safe_strategy": "identical tracked-source copy; fresh local DB; sqlite production-path guard; original-file-write guard",
+  "production_db_unchanged": true,
+  "skip_tests": false
+}

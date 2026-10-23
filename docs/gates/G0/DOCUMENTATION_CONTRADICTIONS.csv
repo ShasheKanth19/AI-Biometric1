@@ -1,0 +1,45 @@
+file,lines,claim,evidence_label,finding
+PROJECT_STATUS.md,"9,15,18-19,26,44,111-112",ArcFace/512-D described as current,VERIFIED,Runtime is SFace 128-D; current cloud DB has five compatible 128-D templates.
+PROJECT_STATUS.md,"17,24,37,54,104-105,117,123,136",Letterbox preprocessing and missing landmark alignment,VERIFIED,Five-point YuNet similarity alignment is implemented and exercised; no letterbox path is in the API.
+PROJECT_STATUS.md,20,Decision ordering omits insufficient-active-template branch,VERIFIED,Insufficient-template handling follows similarity threshold and precedes margin; see decision_engine.py:56-77.
+PROJECT_STATUS.md,28,Unqualified duplicate-user rejection,VERIFIED,409 applies to compatible active same-ID templates; incompatible same-ID enrollment can upsert/replace.
+PROJECT_STATUS.md,"34,99-102",Quality configuration described as centralized,VERIFIED,"Quality thresholds are repeated as literals in quality_assessment.py, not read from config."
+PROJECT_STATUS.md,35,Audit logging implies complete coverage,VERIFIED,Early verify rejections and admin authentication are not passed to structured audit logging.
+PROJECT_STATUS.md,"43,48,53,58,63,68,73,157-163",Completion percentages,UNVERIFIED,"No derivation, denominator or reproducible acceptance basis supplied; remove from proposed current status."
+PROJECT_STATUS.md,"49,69,78-84,129,131","66/66 passed, zero skipped and claimed lifespan fix",VERIFIED,"Current suite collects 67: 64 pass, three skip; default API clients do not enter lifespan. Historical run cannot be independently confirmed."
+PROJECT_STATUS.md,54,Five quality unit tests,VERIFIED,"Current quality suite contains six tests, all pass."
+PROJECT_STATUS.md,"59,90-91,94,104,117,152",Historical real-person score claims and proposed causal explanation,REPORTED,Original images/commands/model outputs are unavailable; do not relabel historical ArcFace numbers as current SFace findings.
+PROJECT_STATUS.md,88-89,Enrollment centroid and real-photo verify said to be covered by current test suite,VERIFIED,Three relevant photo tests skip; separate G0 synthetic API observations are reported independently.
+PROJECT_STATUS.md,74,README.md maintained,VERIFIED,No root README.md exists at audited commit.
+PROJECT_STATUS.md,"109-113,129,138","Six current database users, legacy classification and reenrollment assertions",VERIFIED,Cloud DB has five synthetic active 128-D templates and no 512-D records. Windows database remains uninspected; no identities reproduced.
+PROJECT_STATUS.md,124,Calibration deferred until alignment implementation,VERIFIED,Alignment exists; consented development-data calibration is still unverified.
+AUDIT_REPORT.md,"12-16,18-23","Live scores, duplicate diagnosis and 66 passed",REPORTED,Active pipeline description is supported; original live numerical records and duplicate provenance are not supplied.
+AUDIT_REPORT.md,25-37,No binaries/no API execution environment description,REPORTED,Historical environment description is not evidence for this cloud instance; all required binary models now load.
+AUDIT_REPORT.md,"41,45-50",60/60 title and suite counts/results,VERIFIED,"Listed counts sum to 65, not 60. Current suite counts are 3/6/10/11/4/6/27 across seven modules, with three skips."
+AUDIT_REPORT.md,61-64,Unqualified HTTP-test PASS assertions,VERIFIED,Current photo-dependent tests skip. G0 separately verifies synthetic API behavior; real-subject performance remains unverified.
+AUDIT_REPORT.md,68-86,Current alignment still missing and unaligned ArcFace interpretation,VERIFIED,"Contradicts current code and its own SFace update. Old numerical results remain historical, unverified in G0."
+AUDIT_REPORT.md,101,Embedding dimension 512 as active config,VERIFIED,Config and runtime use 128.
+docs/WALKTHROUGH.md,"4,14,28,30-34","Accuracy improvement, high precision, 100% geometry and score ranges",UNVERIFIED,"No frozen dataset, raw scores or calibrated operating-point evidence supports these claims."
+docs/WALKTHROUGH.md,"11-12,24-27,46",Letterbox/ArcFace/512-D pipeline,VERIFIED,Current runtime uses five-point alignment and SFace 128-D.
+docs/WALKTHROUGH.md,32,Threshold located in app.py,VERIFIED,MATCH_THRESHOLD is defined in server/config.py:42.
+docs/WALKTHROUGH.md,42,Salted SHA-256 described as secure password storage,VERIFIED,"Salted single SHA-256 is present, but no slow password KDF; security claim unsupported."
+docs/WALKTHROUGH.md,43,Unauthenticated sensitive requests rejected with 401,VERIFIED,"Unauthenticated users listing, enrollment, verification and deletion succeed on isolated data."
+docs/WALKTHROUGH.md,"47,62,64,66","Binary-only verdict, single-photo enroll and guaranteed same/different decisions",VERIFIED,Three-to-five images required; UNKNOWN and quality rejection exist; no universal decision guarantee.
+docs/WALKTHROUGH.md,85-86,Facial-alignment limitation still open,VERIFIED,Alignment implementation verified; statistical accuracy still unverified for other reasons.
+docs/PHASE1_README.txt,"9,11,14,48,64-65",Secure ArcFace/512-D pipeline and frontend still planned,VERIFIED,SFace/YuNet API and existing React frontend observed; security claim unsupported.
+docs/PHASE1_README.txt,39,Installation dependency list sufficient,VERIFIED,python-multipart is required for import of upload routes but omitted; pytest/httpx are also absent for test workflow.
+docs/PHASE1_README.txt,55,samples/README.txt supplied,VERIFIED,No such tracked file; synthetic examples are available in examples/five_person_demo.
+docs/PHASE1_README.txt,76-77,Literal multipart field images[],VERIFIED,"Actual API/UI field name is images, repeated once per upload; not images[]."
+docs/PHASE1_README.txt,"83-86,93-94","54/54 pure logic, no end-to-end run and future backend/frontend",REPORTED,Historical text not current status; G0 separately captures 64/3 and synthetic TestClient startup/API evidence.
+ARCHITECTURE.md,8-10,All cases with fewer than two compatible candidates are insufficient-template UNKNOWN,VERIFIED,Zero candidates => NO_ENROLLED_USERS; low similarity takes precedence even with one candidate.
+ARCHITECTURE.md,"17-23,49",Pipeline diagrams omit landmark detection/alignment and compatibility filtering,VERIFIED,"These stages are reachable in app.py:215-231,304-325."
+ARCHITECTURE.md,41,Multipart field images[],VERIFIED,Literal field is images.
+ARCHITECTURE.md,"46-47,55,109-116",Every existing ID rejected; old DB helpers unchanged,VERIFIED,Compatibility-aware check and provenance upsert modify earlier behavior; legacy same-ID can be replaced.
+ARCHITECTURE.md,68-73,Decision diagram misses insufficient-active-template branch,VERIFIED,Current decision_engine.py includes this branch after similarity.
+implementation_plan.md,"3,6-10,17-18,39-55","Future backend/frontend plan, ArcFace and working legacy CLI",VERIFIED,Backend/frontend exist; SFace active; legacy CLI targets missing arcface_fixed.onnx; no root README or Vite project present. Future proposals are not implemented findings.
+frontend/index.html,486,ArcFace-powered footer,VERIFIED,Runtime model is SFace.
+scripts/utils.py,"5,89,115,136,200-206,234-245,277-282",ArcFace comments/default 512-D and missing-top2 margin description,VERIFIED,"Defaults remain 512 for helpers; API explicitly passes 128. API exposes missing margin as null, not an observed SMALL margin."
+tests/test_api.py,2-12,Cannot run API and alignment absent,REPORTED,Historical test docstring is stale for this environment; current photo-dependent tests still skip.
+tests/test_enrollment.py,7-14,Model-startup coverage asserted by tests,VERIFIED,Default TestClient lacks context manager; photo-only context-manager test skips.
+project_structure.txt,32914-32934,Tree lists local ArcFace binaries and sample assets,REPORTED,Historical Windows filesystem listing is not a manifest of this checkout; active binaries inventoried in metadata.json.
+examples/five_person_demo/README.md,41-62,Synthetic five-person observed results,VERIFIED,"Repeated on fresh isolated DB: all five correct MATCH_HIGH_CONFIDENCE; illustrative smoke test only, not biometric accuracy evaluation."

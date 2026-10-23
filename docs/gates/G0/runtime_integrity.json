@@ -1,0 +1,10 @@
+{
+  "exit_code": 0,
+  "production_before": {
+    "embeddings.db": "d98534fec1adc3b3655927e55f0fb6232686b76fef596c5f9cd367da268d8260"
+  },
+  "production_after": {
+    "embeddings.db": "d98534fec1adc3b3655927e55f0fb6232686b76fef596c5f9cd367da268d8260"
+  },
+  "production_unchanged": true
+}
