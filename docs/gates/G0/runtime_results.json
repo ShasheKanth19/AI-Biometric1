@@ -1,0 +1,901 @@
+{
+  "scope": "five synthetic identities only; not consented research participants",
+  "n_subjects": 5,
+  "n_images": 20,
+  "routes": [
+    {
+      "route": "/",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/openapi.json",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/users",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/login unauthenticated",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "route": "/register_admin short password",
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "route": "/users/nonexistent unauthenticated",
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "route": "/check-image unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/enroll unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/check-image unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/enroll unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/check-image unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/enroll unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/check-image unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/enroll unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/check-image unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/enroll unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/verify unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/verify unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/verify unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/verify unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/verify unauthenticated",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/verify blank",
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "route": "/enroll one photo",
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "route": "/enroll duplicate compatible ID",
+      "status": 409,
+      "expected": 409
+    },
+    {
+      "route": "/users/P005 unauthenticated",
+      "status": 200,
+      "expected": 200
+    }
+  ],
+  "quality_observations": [
+    {
+      "subject": "P001",
+      "role": "enroll",
+      "sample": 1,
+      "shape": [
+        280,
+        281,
+        3
+      ],
+      "blur_score": 220.84721475073312,
+      "brightness_score": 110.37571174377224,
+      "face_size_score": 33.083375699034065,
+      "face_count": 1,
+      "quality_score": 86,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P001",
+      "role": "enroll",
+      "sample": 2,
+      "shape": [
+        280,
+        280,
+        3
+      ],
+      "blur_score": 225.73717823600342,
+      "brightness_score": 109.14855867346938,
+      "face_size_score": 31.918367346938776,
+      "face_count": 1,
+      "quality_score": 87,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P001",
+      "role": "enroll",
+      "sample": 3,
+      "shape": [
+        280,
+        281,
+        3
+      ],
+      "blur_score": 279.37093252653716,
+      "brightness_score": 105.89406456532791,
+      "face_size_score": 33.67564819522115,
+      "face_count": 1,
+      "quality_score": 96,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P001",
+      "role": "probe",
+      "sample": 4,
+      "shape": [
+        280,
+        280,
+        3
+      ],
+      "blur_score": 256.2893696723751,
+      "brightness_score": 107.24156887755102,
+      "face_size_score": 31.855867346938776,
+      "face_count": 1,
+      "quality_score": 92,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P002",
+      "role": "enroll",
+      "sample": 1,
+      "shape": [
+        281,
+        281,
+        3
+      ],
+      "blur_score": 359.3224538781354,
+      "brightness_score": 103.8155671787338,
+      "face_size_score": 38.68365395575031,
+      "face_count": 1,
+      "quality_score": 100,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P002",
+      "role": "enroll",
+      "sample": 2,
+      "shape": [
+        281,
+        280,
+        3
+      ],
+      "blur_score": 333.2659679065577,
+      "brightness_score": 102.6201448906965,
+      "face_size_score": 37.33604473817997,
+      "face_count": 1,
+      "quality_score": 100,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P002",
+      "role": "enroll",
+      "sample": 3,
+      "shape": [
+        281,
+        281,
+        3
+      ],
+      "blur_score": 346.2653761523235,
+      "brightness_score": 104.19225946986487,
+      "face_size_score": 39.13324299337648,
+      "face_count": 1,
+      "quality_score": 100,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P002",
+      "role": "probe",
+      "sample": 4,
+      "shape": [
+        281,
+        280,
+        3
+      ],
+      "blur_score": 355.11779009332156,
+      "brightness_score": 102.16692933401119,
+      "face_size_score": 37.22674123029995,
+      "face_count": 1,
+      "quality_score": 100,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P003",
+      "role": "enroll",
+      "sample": 1,
+      "shape": [
+        280,
+        281,
+        3
+      ],
+      "blur_score": 266.93266130250544,
+      "brightness_score": 108.91601423487545,
+      "face_size_score": 29.63650228774784,
+      "face_count": 1,
+      "quality_score": 94,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P003",
+      "role": "enroll",
+      "sample": 2,
+      "shape": [
+        280,
+        280,
+        3
+      ],
+      "blur_score": 259.52748542142655,
+      "brightness_score": 109.25456632653061,
+      "face_size_score": 28.794642857142854,
+      "face_count": 1,
+      "quality_score": 93,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P003",
+      "role": "enroll",
+      "sample": 3,
+      "shape": [
+        280,
+        281,
+        3
+      ],
+      "blur_score": 232.39365247918565,
+      "brightness_score": 109.27470767666497,
+      "face_size_score": 31.494661921708182,
+      "face_count": 1,
+      "quality_score": 88,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P003",
+      "role": "probe",
+      "sample": 4,
+      "shape": [
+        280,
+        280,
+        3
+      ],
+      "blur_score": 273.0071718383427,
+      "brightness_score": 108.5331887755102,
+      "face_size_score": 28.89795918367347,
+      "face_count": 1,
+      "quality_score": 95,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P004",
+      "role": "enroll",
+      "sample": 1,
+      "shape": [
+        281,
+        281,
+        3
+      ],
+      "blur_score": 236.64253527044104,
+      "brightness_score": 136.26496624916098,
+      "face_size_score": 31.160952875470173,
+      "face_count": 1,
+      "quality_score": 89,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P004",
+      "role": "enroll",
+      "sample": 2,
+      "shape": [
+        281,
+        280,
+        3
+      ],
+      "blur_score": 250.92923806669958,
+      "brightness_score": 137.10782918149465,
+      "face_size_score": 30.701576004067103,
+      "face_count": 1,
+      "quality_score": 91,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P004",
+      "role": "enroll",
+      "sample": 3,
+      "shape": [
+        281,
+        281,
+        3
+      ],
+      "blur_score": 240.23175725398843,
+      "brightness_score": 138.20277098820938,
+      "face_size_score": 31.38258127429997,
+      "face_count": 1,
+      "quality_score": 90,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P004",
+      "role": "probe",
+      "sample": 4,
+      "shape": [
+        281,
+        280,
+        3
+      ],
+      "blur_score": 242.46082529161288,
+      "brightness_score": 136.0641967463142,
+      "face_size_score": 30.302491103202843,
+      "face_count": 1,
+      "quality_score": 90,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P005",
+      "role": "enroll",
+      "sample": 1,
+      "shape": [
+        280,
+        281,
+        3
+      ],
+      "blur_score": 259.71770636440925,
+      "brightness_score": 88.7204880528724,
+      "face_size_score": 27.44026436197255,
+      "face_count": 1,
+      "quality_score": 93,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P005",
+      "role": "enroll",
+      "sample": 2,
+      "shape": [
+        280,
+        280,
+        3
+      ],
+      "blur_score": 263.6751023534727,
+      "brightness_score": 87.44797193877551,
+      "face_size_score": 26.626275510204085,
+      "face_count": 1,
+      "quality_score": 93,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P005",
+      "role": "enroll",
+      "sample": 3,
+      "shape": [
+        280,
+        281,
+        3
+      ],
+      "blur_score": 244.91596301568288,
+      "brightness_score": 88.5415226232842,
+      "face_size_score": 27.59278088459583,
+      "face_count": 1,
+      "quality_score": 90,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    },
+    {
+      "subject": "P005",
+      "role": "probe",
+      "sample": 4,
+      "shape": [
+        280,
+        280,
+        3
+      ],
+      "blur_score": 274.24050021751617,
+      "brightness_score": 87.39531887755102,
+      "face_size_score": 27.32142857142857,
+      "face_count": 1,
+      "quality_score": 95,
+      "status": "PASS",
+      "reason": "Passed all checks"
+    }
+  ],
+  "guard_blocked_attempts": 0,
+  "recognizer_graph_first_nodes": [
+    {
+      "op": "Sub",
+      "inputs": [
+        "data",
+        "scalar_op1"
+      ],
+      "outputs": [
+        "_minusscalar0"
+      ]
+    },
+    {
+      "op": "Mul",
+      "inputs": [
+        "_minusscalar0",
+        "scalar_op2"
+      ],
+      "outputs": [
+        "_mulscalar0"
+      ]
+    },
+    {
+      "op": "Conv",
+      "inputs": [
+        "_mulscalar0",
+        "conv_1_conv2d_weight"
+      ],
+      "outputs": [
+        "conv_1_conv2d"
+      ]
+    },
+    {
+      "op": "BatchNormalization",
+      "inputs": [
+        "conv_1_conv2d",
+        "conv_1_batchnorm_gamma",
+        "conv_1_batchnorm_beta",
+        "conv_1_batchnorm_moving_mean",
+        "conv_1_batchnorm_moving_var"
+      ],
+      "outputs": [
+        "conv_1_batchnorm"
+      ]
+    },
+    {
+      "op": "PRelu",
+      "inputs": [
+        "conv_1_batchnorm",
+        "conv_1_relu_gamma"
+      ],
+      "outputs": [
+        "conv_1_relu"
+      ]
+    }
+  ],
+  "recognizer_graph_normalization_constants": {
+    "scalar_op1": [
+      127.5
+    ],
+    "scalar_op2": [
+      0.0078125
+    ]
+  },
+  "onnx_inputs": [
+    {
+      "name": "data",
+      "shape": [
+        1,
+        3,
+        112,
+        112
+      ],
+      "dtype": "tensor(float)"
+    }
+  ],
+  "onnx_outputs": [
+    {
+      "name": "fc1",
+      "shape": [
+        1,
+        128
+      ],
+      "dtype": "tensor(float)"
+    }
+  ],
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "loaded_detectors": {
+    "ssd": true,
+    "yunet": true
+  },
+  "openapi_paths": {
+    "/": {
+      "get": {
+        "summary": "Index",
+        "operationId": "index__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/check-image": {
+      "post": {
+        "summary": "Check Image",
+        "description": "Preflight a photo using the same gates as enrollment and verification.",
+        "operationId": "check_image_check_image_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_check_image_check_image_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/enroll": {
+      "post": {
+        "summary": "Enroll",
+        "operationId": "enroll_enroll_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_enroll_enroll_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/verify": {
+      "post": {
+        "summary": "Verify",
+        "operationId": "verify_verify_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_verify_verify_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "summary": "Users",
+        "operationId": "users_users_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{user_id}": {
+      "delete": {
+        "summary": "Delete",
+        "operationId": "delete_users__user_id__delete",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/register_admin": {
+      "post": {
+        "summary": "Register Admin",
+        "operationId": "register_admin_register_admin_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "summary": "Login",
+        "operationId": "login_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "determinism": {
+    "exact_equal": true,
+    "max_abs_difference": 0.0,
+    "tolerance": 1e-07,
+    "dimension": 128,
+    "norm": 0.9999999403953552,
+    "self_similarity": 0.9999998807907104,
+    "aligned_shape": [
+      112,
+      112,
+      3
+    ]
+  },
+  "verification_synthetic": [
+    {
+      "subject": "P001",
+      "correct_top1": true,
+      "authentication_decision": "MATCH",
+      "authentication_reason": "MATCH_HIGH_CONFIDENCE",
+      "top1_similarity": 0.8510317206382751,
+      "margin_score": 0.4454,
+      "confidence_score": 0.9095,
+      "active_template_count": 5
+    },
+    {
+      "subject": "P002",
+      "correct_top1": true,
+      "authentication_decision": "MATCH",
+      "authentication_reason": "MATCH_HIGH_CONFIDENCE",
+      "top1_similarity": 0.8913702964782715,
+      "margin_score": 0.4994,
+      "confidence_score": 0.9457,
+      "active_template_count": 5
+    },
+    {
+      "subject": "P003",
+      "correct_top1": true,
+      "authentication_decision": "MATCH",
+      "authentication_reason": "MATCH_HIGH_CONFIDENCE",
+      "top1_similarity": 0.897053599357605,
+      "margin_score": 0.5827,
+      "confidence_score": 0.9385,
+      "active_template_count": 5
+    },
+    {
+      "subject": "P004",
+      "correct_top1": true,
+      "authentication_decision": "MATCH",
+      "authentication_reason": "MATCH_HIGH_CONFIDENCE",
+      "top1_similarity": 0.8534973859786987,
+      "margin_score": 0.3894,
+      "confidence_score": 0.9067,
+      "active_template_count": 5
+    },
+    {
+      "subject": "P005",
+      "correct_top1": true,
+      "authentication_decision": "MATCH",
+      "authentication_reason": "MATCH_HIGH_CONFIDENCE",
+      "top1_similarity": 0.8657476902008057,
+      "margin_score": 0.4673,
+      "confidence_score": 0.9229,
+      "active_template_count": 5
+    }
+  ],
+  "blank_rejection": {
+    "detail": "No faces detected",
+    "quality_score": 0,
+    "quality_status": "FAIL",
+    "quality_reason": "No faces detected",
+    "request_id": "7c7106f2-3636-4496-bf1d-889fef59f96d"
+  },
+  "nonempty_corrupt_upload": {
+    "status": 400,
+    "detail": {
+      "detail": "Invalid image"
+    }
+  },
+  "zero_byte_upload": {
+    "status": 500,
+    "body": "Internal Server Error"
+  }
+}

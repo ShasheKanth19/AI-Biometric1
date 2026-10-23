@@ -1,0 +1,82 @@
+{
+  "schema": [
+    [
+      "admins",
+      "CREATE TABLE admins (\n            username TEXT PRIMARY KEY,\n            password_hash TEXT,\n            salt TEXT,\n            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n        )"
+    ],
+    [
+      "users",
+      "CREATE TABLE users (\n            user_id TEXT PRIMARY KEY,\n            embedding TEXT,\n            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n            embedding_dimension INTEGER,\n            model_name TEXT,\n            pipeline_version TEXT,\n            template_status TEXT DEFAULT 'REQUIRES_REENROLLMENT',\n            updated_at TIMESTAMP\n        )"
+    ]
+  ],
+  "counts": {
+    "admins": 0,
+    "users": 5
+  },
+  "templates": [
+    {
+      "subject": "P001",
+      "stored_dimension": 128,
+      "actual_dimension": 128,
+      "norm": 1.0,
+      "finite": true,
+      "model": "opencv_sface_2021dec",
+      "pipeline": "sface_5pt_aligned_raw_bgr_v1",
+      "status": "ACTIVE",
+      "fingerprint": "bfb4d51e76fa24697dcfb238d17516bb690a9f1d9c6809a026baccaed1997e72",
+      "compatible": true
+    },
+    {
+      "subject": "P002",
+      "stored_dimension": 128,
+      "actual_dimension": 128,
+      "norm": 1.0,
+      "finite": true,
+      "model": "opencv_sface_2021dec",
+      "pipeline": "sface_5pt_aligned_raw_bgr_v1",
+      "status": "ACTIVE",
+      "fingerprint": "f97217cdbf934644552d49e54dd19dbc4d11280bde772646f1a8f46f0281b381",
+      "compatible": true
+    },
+    {
+      "subject": "P003",
+      "stored_dimension": 128,
+      "actual_dimension": 128,
+      "norm": 1.0,
+      "finite": true,
+      "model": "opencv_sface_2021dec",
+      "pipeline": "sface_5pt_aligned_raw_bgr_v1",
+      "status": "ACTIVE",
+      "fingerprint": "fe0b784d4caeea396335ada67b7bbacb252126322951ea3808de0ba29e1607bf",
+      "compatible": true
+    },
+    {
+      "subject": "P004",
+      "stored_dimension": 128,
+      "actual_dimension": 128,
+      "norm": 1.0,
+      "finite": true,
+      "model": "opencv_sface_2021dec",
+      "pipeline": "sface_5pt_aligned_raw_bgr_v1",
+      "status": "ACTIVE",
+      "fingerprint": "170e584a9a2c4e9eb3495a00a9797ed31a42ca41be1d23410d11af353250b29d",
+      "compatible": true
+    },
+    {
+      "subject": "P005",
+      "stored_dimension": 128,
+      "actual_dimension": 128,
+      "norm": 0.9999999403953552,
+      "finite": true,
+      "model": "opencv_sface_2021dec",
+      "pipeline": "sface_5pt_aligned_raw_bgr_v1",
+      "status": "ACTIVE",
+      "fingerprint": "3c479be69b80f53448dfed0789f6699b56c965489d77b8f0aa4a47180b0971f2",
+      "compatible": true
+    }
+  ],
+  "comparable_pairs": 10,
+  "exact_duplicates": [],
+  "near_duplicates_gt_0_999": [],
+  "scope": "cloud-instance database only; user Windows DB not accessible"
+}
