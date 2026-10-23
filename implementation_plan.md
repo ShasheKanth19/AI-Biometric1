@@ -1,5 +1,12 @@
 # Implementation Plan - AI-Based Biometric Authentication MVP
 
+> **HISTORICAL PLAN — NOT A CURRENT STATUS OR EXECUTION AUTHORIZATION.**
+> Its ArcFace references, phase-completion assertions, and proposed tasks do
+> not describe the current API pipeline. Current G0 evidence identifies YuNet
+> alignment plus raw-BGR SFace 128-D inference. Historical scores and test
+> counts are REPORTED/UNVERIFIED unless independently reproduced. G1 and later
+> work require separate user approval; see `PROJECT_STATUS.md`.
+
 This plan outlines the steps to complete the Minimum Viable Product (MVP) for the Biometric Authentication System. We have completed Phase 0 (Setup) and Phase 1 (Core Pipeline). We will now proceed with Phase 2 (Backend), Phase 3 (Frontend), and Final Packaging.
 
 ## Current Status

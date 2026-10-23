@@ -1,7 +1,10 @@
-# PROJECT STATUS — proposal for approval (not applied)
+# PROJECT STATUS — earlier cloud-only proposal (superseded)
 
 Audit date: 2026-10-23. Source commit: `394a5a4d1b1c9f5c01764353026901c5283cfcdf`.
-Evidence: G0_EVIDENCE.md, runtime_results.json, database_readonly.json and pytest_full_output.txt.
+This proposal applies to the cloud checkout only and is superseded for the
+Windows checkout by `PROJECT_STATUS.md` and `G0_RECONCILIATION_REPORT.md`.
+Its cloud test count and database inventory must not be substituted for the
+Windows G0 evidence.
 
 ## Current implemented system
 

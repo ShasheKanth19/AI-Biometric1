@@ -1,5 +1,13 @@
 # AI Biometric Authentication System - Project Walkthrough
 
+> **HISTORICAL DOCUMENT — NOT A CURRENT SYSTEM GUIDE.** The pipeline,
+> preprocessing, password-security, and test/accuracy statements below describe
+> earlier project state and are not verified as current. G0 verified the
+> current API pipeline as YuNet five-point alignment plus raw-BGR SFace 128-D
+> embeddings. Earlier ArcFace/512-D/letterbox and score claims are REPORTED or
+> UNVERIFIED, not current facts. The “secure” salted single-SHA-256 wording is
+> unsupported. See `PROJECT_STATUS.md` and `docs/gates/G0/G0_RECONCILIATION_REPORT.md`.
+
 ## 📌 Executive Summary
 This document provides a comprehensive walkthrough of the **AI-Based Biometric Authentication System**, detailing how the core facial pattern matching pipeline works, the reason for past similarity score variations, how accuracy and precision were upgraded, and step-by-step instructions to test and verify the application end-to-end.
 

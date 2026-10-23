@@ -1,6 +1,6 @@
 # Phase 2 — Automated Biometric Evaluation
 
-**Status: HTTP workflow validated; functional evaluation remains limited by synthetic-data quality and the small cohort.** Added four reference-guided synthetic verification candidates to bring the directory to 25 image files. Test harness fixes were made; no production recognition code, thresholds, real database, or real-user template was changed. All HTTP runs used temporary SQLite databases and suppressed file-backed auth logging.
+**Evidence label: HISTORICAL RESULTS REPORTED; not reproduced by Windows G0.** This earlier report contains synthetic quality/API scores and a claimed 72/72 test run, but the run's raw output/metadata and reproducible manifest were not retained for G0. Do not cite these values as verified research accuracy. The 72/72 test claim is **REPORTED**, not VERIFIED. Current G0 test evidence is separate: **72 collected, 69 passed, 0 failed, 0 skipped, 3 deselected/not run (BLOCKED)** because those tests use `samples/face1.png` with unresolved provenance/consent. The three deselected tests are not ordinary skips. Do not run them or use the original records/sample image in experiments. The historical HTTP evaluation used a temporary SQLite database and synthetic images; it did not modify the real database or thresholds.
 
 ## 1. Dataset inspection
 
@@ -44,7 +44,7 @@ Quality metrics below are from the existing `scripts/quality_assessment.py` gate
 
 **Quality outcome:** 22/25 files pass. The rejected files are P01 `verify2.png` (88.08), P03 `verify2.png` (45.73), and P04 `ver1.png` (9.87), each below the unchanged 100 blur threshold. All 15 enrollment images passed individually. All five enrollment calls returned HTTP 200 and created one template each from three passing images.
 
-## 3. Verification measurements
+## 3. Historical verification measurements (REPORTED; not reproduced by G0)
 
 Each original and generated usable verification image was submitted to the actual Uvicorn HTTP `/verify` endpoint after all five identities were enrolled over HTTP into a temporary isolated SQLite database. The API returned its normal response schema and current decision outputs. The temporary database was separately inspected: all five rows were ACTIVE, 128-D, finite, unit-normalized (norm 0.99999998–1.00000005), and tagged `opencv_sface_2021dec` / `sface_5pt_aligned_raw_bgr_v1`.
 
@@ -69,13 +69,13 @@ Across seven valid held-out probes, API verification acceptance and correct iden
 - Unenrolled cohort: four of five `person_[A-E]_base.png` probes passed quality; all four returned NO_MATCH against the five demo templates. Their top-1 scores were A 0.4233, B 0.5353, C 0.1757, and E 0.3364. D was preflight-rejected for blur 92.8 (<100) and was not scored. There are no known enrolled identities mislabeled as unknown in this cohort; it is a separate synthetic cohort.
 - EER/ROC are **not reported**. Seven genuine probes and 28 dependent synthetic impostor comparisons are far too small and correlated to support a meaningful curve or operating-point estimate.
 
-### Latency
+### Historical latency observations (REPORTED; not reproduced by G0)
 
 Actual API-reported `/verify` latency for seven valid genuine probes was **min 52.66 ms, median 70.68 ms, max 657.02 ms**. The two generated 1254 × 1254 passing probes took 582.13 and 657.02 ms, while the five original ~280 × 280 probes took 52.66–71.84 ms. This is consistent with larger input resolution increasing processing cost, but seven probes are not a performance benchmark. Four valid unenrolled probes took 200.06–378.09 ms; the fifth was quality-rejected before inference.
 
 ## 4. Automated tests and application validation
 
-The full suite now completes with **72 collected, 72 passed, 0 failed, 0 skipped** (one `PytestAssertRewriteWarning`; 4.21 seconds). The earlier stall was traced to two test modules creating `TestClient(app)` without entering the context manager. The first four API tests therefore ran without FastAPI lifespan startup, leaving the isolated database tables uninitialized; outside the sandbox this appeared as `no such table: users/admins`. Inside the sandbox the same TestClient call blocked before entering the app, in AnyIO's Windows asyncio `socketpair` self-pipe creation. Outside the sandbox the focused test passed, confirming that the apparent stall itself was sandbox-local. The smallest correction was module-scoped `TestClient` fixtures used as context managers in `test_api.py` and `test_enrollment.py`. Added regressions cover corrupt uploads, no-face rejection, multiple-face rejection, 512-D legacy-template exclusion, and truthful single-candidate Top-2-unavailable responses. The full suite was rerun after these changes.
+**REPORTED (historical, not reproduced in G0):** a prior full-suite run was recorded as 72 collected, 72 passed, 0 failed, 0 skipped (one `PytestAssertRewriteWarning`; 4.21 seconds). Its raw output and run metadata are not retained here. The Windows G0 run is a different result: 72 collected, 69 passed, and 3 deselected/not run due to unresolved sample provenance. Those blocked tests are not counted as skips or passes. Earlier explanations of TestClient startup/socketpair behavior also remain historical reports unless separately supported by preserved output; they are not needed to interpret the G0 result.
 
 The real-user database was not used. Actual Uvicorn was started on a temporary localhost port with SQLite redirected to an isolated temp file and a `NullHandler` preventing auth.log writes. All five `/enroll` requests returned HTTP 200 with `images_received=3`, `images_used=3`, `template_generated=true`, model `opencv_sface_2021dec`, dimension 128 and pipeline `sface_5pt_aligned_raw_bgr_v1`. The five saved template rows were separately checked for dimension, finite values, unit norm, and ACTIVE compatibility metadata. `/verify` returned HTTP 200 with full response-contract fields for every passing probe; all seven scored genuine probes matched the expected identity. The three blurry probes returned HTTP 400 with `quality_status=FAIL` and a blur reason. Four valid separate-cohort unenrolled images returned HTTP 200 / `NO_MATCH_BELOW_SIMILARITY_THRESHOLD`; one blurry unknown image returned HTTP 400 before embedding. Test coverage also verified invalid image counts, duplicate enrollment, corrupt upload, no detected face, multiple detected faces, empty DB, Top-2/margin edge behavior, and legacy-template database handling.
 
@@ -83,7 +83,7 @@ The real-user database was not used. Actual Uvicorn was started on a temporary l
 
 ## 5. Outcome and remaining Phase 2 requirements
 
-**Verified:** 25 readable images across five labels with no byte-identical duplicates; current quality outcomes; all five real `/enroll` requests and ACTIVE 128-D normalized templates in isolated SQLite; seven real `/verify` genuine probes all matched; four valid separate-cohort unknown probes rejected; exact failure handling for three blurry held-out candidates; current thresholds preserved; all 72 tests pass; actual HTTP latency measured.
+**Historical results REPORTED:** the prior report recorded 25 readable synthetic images, five isolated HTTP enrollments, seven quality-passing synthetic probes matching, four separate-cohort synthetic probes rejected as unknown, and latency observations. These were not reproduced in G0 and are not real-subject results. **Current G0 test result VERIFIED separately:** 69 passed; three tests deselected/not run and BLOCKED pending consent/provenance; zero failed and zero skipped.
 
 **Not verified / remaining:**
 
@@ -91,4 +91,4 @@ The real-user database was not used. Actual Uvicorn was started on a temporary l
 2. Treat the generated additions as synthetic reference-conditioned probes, not independent capture sessions. For credible biometric evaluation, replace/augment with independently captured (or carefully designed, non-reference-conditioned) synthetic identities and session-separated probes.
 3. Expand the study with many more identities/probes and a separate development cohort for threshold calibration. Only then consider statistically meaningful FAR/FRR, ROC/EER, and robustness claims.
 
-**Conclusion:** the directory now satisfies the 25-file count, actual isolated HTTP enrollment/verification works, and all 72 tests pass. Seven quality-passed synthetic probes identify correctly at unchanged thresholds; three added/extra probes are honestly rejected by the existing blur gate. The intended two-usable-heldout-probes-per-identity criterion is still unmet for P01, P03, and P04. Results are preliminary synthetic functional evidence—not production, scientific, or publication-level accuracy.
+**Conclusion:** historical notes report a 25-file synthetic set and isolated HTTP enrollment/verification, but G0 did not reproduce those measurements. G0 independently verified the current pipeline on a synthetic input and ran 69 authorized tests successfully; three tests remain deselected/not run (BLOCKED) because they would open a sample with unresolved provenance/consent. The earlier 72/72 claim remains REPORTED. No production, scientific, or publication-level accuracy is established.

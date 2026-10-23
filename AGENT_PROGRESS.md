@@ -1,15 +1,14 @@
 # Agent Progress
 
-## Checkpoint — 2026-10-23
+## G0 reconciliation checkpoint — 2026-10-23
 
-- Confirmed current pipeline: YuNet five-point detection/alignment + SFace 128-D, pipeline `sface_5pt_aligned_raw_bgr_v1`; thresholds unchanged.
-- Added four reference-guided synthetic verification candidates to `examples/five_person_demo/`, bringing the set to 25 images (five per identity). Two pass current quality gates (P02, P05); two are retained with blur failures (P01, P03). P04's original `ver1.png` failure remains unchanged.
-- Validated actual Uvicorn HTTP enrollment for all five identities on a temporary isolated SQLite database. Inspected stored templates: ACTIVE, finite, 128-D, unit norm, correct model and pipeline metadata.
-- Validated `/verify` over HTTP: seven quality-passed genuine probes matched expected identities; three held-out probes were correctly rejected at quality preflight. Four valid separate-cohort unenrolled probes returned `NO_MATCH`.
-- Diagnosed the earlier test issue: API tests used `TestClient` without a context manager, skipping lifespan initialization. Changed test fixtures to manage lifespan and added corrupt-image/no-face/multiple-face regression coverage.
-- Full suite: 72 collected, 72 passed, 0 failed, 0 skipped; one assertion-rewrite warning.
-- No production pipeline, thresholds, configured database, real templates, or auth log changed.
+- **VERIFIED:** Windows checkout pipeline uses YuNet five-point alignment and raw-BGR SFace 128-D embeddings (`sface_5pt_aligned_raw_bgr_v1`); synthetic isolated execution was deterministic. No threshold changes were made.
+- **VERIFIED:** read-only Windows database inventory has 12 template rows (9 compatible active 128-D, 3 legacy 512-D), with an exact duplicate pair. This does not establish a unique-person count. Consent/provenance remain unresolved; no records were used in experiments.
+- **VERIFIED:** Windows isolated runner reported 72 collected, 69 selected/passed, 0 failed, 0 skipped, and 3 deselected/not run because the relevant tests open `samples/face1.png`. The deselections are BLOCKED by unresolved provenance/consent, not passes or ordinary skips.
+- **VERIFIED separately:** the cloud G0 report for a different checkout/commit reported 67 collected, 64 passed, 0 failed, 3 skipped. These counts are not combined with the Windows result.
+- **REPORTED:** the older 72/72 result and synthetic HTTP score tables exist in historical project notes, but G0 lacks their raw runner output/metadata and independent-session provenance; they are not reproduced research results.
+- Documentation-only corrections were applied on `gate-G0-doc-corrections`. The four pre-existing untracked synthetic `verify2.png` files and G0 evidence files were preserved. No app code, tests, database, images, models, thresholds or dependencies were modified in this correction task.
 
-## Next action
+## Stop point
 
-Phase 2 remains partial. Obtain quality-passing, independently captured or independently generated held-out views for P01, P03, and P04; then rerun the isolated HTTP genuine/impostor evaluation. Expand identity/session counts and keep development threshold calibration separate from final evaluation before making accuracy claims.
+G0 documentation corrections only. Data provenance and consent remain unresolved; do not use original records or `samples/face1.png`. G1 requires separate approval. Do not push or merge.

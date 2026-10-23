@@ -1,6 +1,16 @@
 AI-Based Biometric Image Processing for Secure Authentication
 ==============================================================
 
+HISTORICAL DOCUMENT — NOT A CURRENT SYSTEM GUIDE
+------------------------------------------------
+This file describes an earlier ArcFace/512-D pipeline and planned workflow.
+Those details are not current API behavior. The G0-inspected API uses YuNet
+five-point alignment and raw-BGR SFace 128-D embeddings. Historical similarity,
+test-count, and security claims are REPORTED or UNVERIFIED unless explicitly
+reproduced in the G0 evidence. The word "secure" in the title is a project name,
+not a security assessment. See PROJECT_STATUS.md and
+docs/gates/G0/G0_RECONCILIATION_REPORT.md for current evidence and limits.
+
 Phase 1: Core Pipeline & Environment Setup
 -----------------------------------------
 

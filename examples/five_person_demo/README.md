@@ -49,7 +49,13 @@ flow. The expected identity is the enclosing folder name. Upload individual
 portraits, not the multi-person contact sheet. Do not use public demo identities
 to protect real accounts.
 
-## Original five-probe run
+## Historical synthetic run (REPORTED; not reproduced by G0)
+
+The scores below are retained from an earlier report and are not verified by
+the Windows G0 run. Raw run output, a complete score manifest, and independent
+session provenance were not retained. Treat the table as REPORTED historical
+synthetic observations, not a biometric accuracy benchmark or consented
+research dataset.
 
 The original 20 intended images passed the then-current quality, landmark and
 alignment gates (the directory also contained P04's extra `ver1.png`). The
@@ -69,9 +75,9 @@ MATCH_HIGH_CONFIDENCE for the expected identity:
 
 No acceptance thresholds or application code were changed for this example.
 
-## Supplemental isolated HTTP evaluation (2026-10-23)
+## Supplemental isolated HTTP evaluation (2026-10-23; REPORTED, not reproduced by G0)
 
-The Phase 2 run used actual Uvicorn HTTP endpoints with a temporary isolated
+An earlier Phase 2 report says the run used actual Uvicorn HTTP endpoints with a temporary isolated
 SQLite database; it did not use the configured real-user database. All five
 three-image enrollments returned HTTP 200. The five original `verify.png`
 probes and the added P02/P05 `verify2.png` probes returned MATCH for the expected
