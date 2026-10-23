@@ -54,6 +54,9 @@ samples/
 *.tif
 *.tiff
 
+# Synthetic, fictional evaluation probes are safe to version with the demo.
+!examples/five_person_demo/synthetic_demo_person_*/verify2.png
+
 # ============================================================
 # AI / ML model binaries
 # Keep model weights outside normal Git history

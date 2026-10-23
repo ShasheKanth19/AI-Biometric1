@@ -1,8 +1,53 @@
 PROJECT STATUS — AI BIOMETRIC AUTHENTICATION SYSTEM
 ====================================================
 
-LAST UPDATED: 2026-08-24
-DATE: 2026-08-24
+LAST UPDATED: 2026-10-23
+DATE: 2026-10-23
+
+CURRENT VERIFIED SNAPSHOT (2026-10-23)
+-------------------------------------
+This snapshot supersedes the historical 2026-08-24 status sections below.
+The older sections are retained as history and must not be treated as current
+architecture or validation evidence.
+
+Architecture: FastAPI + SQLite; OpenCV YuNet 5-point landmarks and similarity
+alignment to 112x112; OpenCV SFace ONNX recognition; raw BGR preprocessing;
+L2-normalized 128-D embeddings. Pipeline version:
+`sface_5pt_aligned_raw_bgr_v1`. Match threshold 0.60 and margin threshold
+0.10 remain unchanged.
+
+Dataset: `examples/five_person_demo/` now contains 25 readable images, five per
+fictional identity, with no SHA-256 duplicate files. All 15 enrollment images
+pass existing quality gates. Of 10 held-out attempts, seven pass quality and
+correctly match through actual HTTP `/verify`; P01/P03 `verify2.png` and P04
+`ver1.png` are rejected by the unchanged blur gate. P02/P05 each have two usable
+held-out probes; P01/P03/P04 currently have one each. These are synthetic,
+reference-conditioned images and are not an independent biometric benchmark.
+
+HTTP validation: actual Uvicorn `/enroll` and `/verify` were exercised on
+localhost with an isolated temporary SQLite database. Five enrollments returned
+HTTP 200; all stored templates were finite, unit-normalized 128-D ACTIVE SFace
+templates with the current pipeline version. Seven valid genuine probes matched;
+four valid images from a separate unenrolled synthetic cohort returned NO_MATCH;
+one other unknown image was rejected by blur preflight. The configured real-user
+database and auth log were not changed.
+
+Tests: `tests/` collected 72; 72 passed, 0 failed, 0 skipped (one
+`PytestAssertRewriteWarning`, 4.21 seconds). The earlier TestClient stall came
+from tests using `TestClient(app)` without a context manager, so startup/lifespan
+did not initialize the isolated database. Test fixtures now enter lifespan;
+corrupt-image, no-face, and multiple-face rejection are covered. The sandbox's
+Windows asyncio self-pipe restriction also caused a pre-app hang; outside the
+sandbox, the focused test and full suite passed.
+
+Phase 2 status: **PARTIALLY VERIFIED, not complete**. Remaining validation:
+obtain passing, independent held-out views for P01, P03, and P04; grow the
+identity/probe cohort; separate development and test data; and evaluate
+statistically meaningful operating points. Do not claim production accuracy,
+FAR/FRR calibration, EER/ROC, liveness, or anti-spoofing from these synthetic
+sample counts.
+
+Evidence report: `PHASE2_BIOMETRIC_EVALUATION.md`.
 
 1. PROJECT GOAL
 ---------------

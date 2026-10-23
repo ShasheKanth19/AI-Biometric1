@@ -1,7 +1,10 @@
 # Five-person synthetic enrollment demo
 
-These 20 AI-generated portraits depict five fictional adults. Each person has
-three enrollment portraits and a separate verification portrait. The existing
+These 25 AI-generated portraits depict five fictional adults. Each person has
+three enrollment portraits and two held-out verification attempts. Four added
+`verify2.png` portraits are reference-guided synthetic variants; P01 and P03's
+added portraits, and P04's existing `ver1.png`, fail the unchanged blur gate.
+Only P02 and P05 currently have two usable verification portraits. The existing
 pretrained SFace model creates enrollment templates; this example does not train
 a new model. Synthetic results do not establish real-world biometric accuracy,
 liveness, or protection against impersonation.
@@ -27,10 +30,12 @@ In a second terminal, run:
 .venv/bin/python examples/five_person_demo/run_demo.py
 ```
 
-The script checks every image with `/check-image`, enrolls the five identities,
-then verifies each `verify.png` after all five enrollments. It exits unsuccessfully
-if an image fails preflight, enrollment fails, or a verification does not return
-MATCH for the expected identity. Full responses go to ignored
+The script checks each enrollment image and each `verify.png` with `/check-image`,
+enrolls the five identities, then verifies each `verify.png` after all five
+enrollments. It does not exercise the supplemental `verify2.png` attempts or
+quality-rejection cases. It exits unsuccessfully if a checked image fails
+preflight, enrollment fails, or a verification does not return MATCH for the
+expected identity. Full responses go to ignored
 `outputs/five_person_demo/results.json`. Use `--base-url` and `--output` to override
 the server URL and report path.
 
@@ -44,12 +49,15 @@ flow. The expected identity is the enclosing folder name. Upload individual
 portraits, not the multi-person contact sheet. Do not use public demo identities
 to protect real accounts.
 
-## Observed run
+## Original five-probe run
 
-All 20 images passed the unchanged quality, landmark and alignment gates. All
-five enrollments returned HTTP 200. On the database containing these five demo
-identities, all five held-out portraits returned MATCH_HIGH_CONFIDENCE for the
-expected identity:
+The original 20 intended images passed the then-current quality, landmark and
+alignment gates (the directory also contained P04's extra `ver1.png`). The
+expanded 25-image evaluation cohort has three quality failures (P01 and P03
+`verify2.png`, and P04 `ver1.png`); see the Phase 2 evaluation report for
+per-image measurements. All five enrollments returned HTTP 200. With these
+five demo identities enrolled, the original five held-out portraits returned
+MATCH_HIGH_CONFIDENCE for the expected identity:
 
 | Person | Top-1 similarity | Candidate margin | Confidence |
 | --- | --- | --- | --- |
@@ -60,3 +68,21 @@ expected identity:
 | 05 | 0.8657 | 0.4673 | 0.9229 |
 
 No acceptance thresholds or application code were changed for this example.
+
+## Supplemental isolated HTTP evaluation (2026-10-23)
+
+The Phase 2 run used actual Uvicorn HTTP endpoints with a temporary isolated
+SQLite database; it did not use the configured real-user database. All five
+three-image enrollments returned HTTP 200. The five original `verify.png`
+probes and the added P02/P05 `verify2.png` probes returned MATCH for the expected
+identity. Their added-probe measurements were:
+
+| Person | Quality | Top-1 | Top-2 | Margin | Confidence | Decision |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| 02 (`verify2.png`) | 92 PASS | 0.7112 | 0.3191 | 0.3921 | 0.8396 | MATCH_HIGH_CONFIDENCE |
+| 05 (`verify2.png`) | 70 PASS | 0.7943 | 0.4268 | 0.3675 | 0.8372 | MATCH_HIGH_CONFIDENCE |
+
+P01 and P03's generated `verify2.png` files failed preflight at blur scores 88.1
+and 45.7, respectively. P04 `ver1.png` remains rejected at blur 9.9. No quality
+or decision thresholds were changed. The full evaluation, including limitations,
+is in `PHASE2_BIOMETRIC_EVALUATION.md`.

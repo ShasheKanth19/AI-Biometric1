@@ -19,11 +19,33 @@ class _SingleFaceNet:
         return detection.reshape(1, 1, 1, 7)
 
 
+class _TwoFaceNet:
+    """Minimal SSD-shaped detector with two separate face detections."""
+    def setInput(self, _blob):
+        pass
+
+    def forward(self):
+        detections = np.array([
+            [0, 0, 0.99, 0.10, 0.10, 0.40, 0.40],
+            [0, 0, 0.98, 0.60, 0.60, 0.90, 0.90],
+        ], dtype=np.float32)
+        return detections.reshape(1, 1, 2, 7)
+
+
 def test_no_face_image_rejected():
     blank = np.full((400, 400, 3), 127, dtype=np.uint8)
     metrics, face = assess_image_quality(blank, net=None)
     assert metrics["status"] == "FAIL"
     assert metrics["reason"] == "No faces detected"
+    assert face is None
+
+
+def test_multiple_faces_are_rejected():
+    image = np.full((400, 400, 3), 127, dtype=np.uint8)
+    metrics, face = assess_image_quality(image, net=_TwoFaceNet())
+    assert metrics["face_count"] == 2
+    assert metrics["status"] == "FAIL"
+    assert metrics["reason"] == "Multiple faces detected"
     assert face is None
 
 
