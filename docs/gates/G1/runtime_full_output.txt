@@ -1,0 +1,45 @@
+[0;93m2026-10-25 14:06:15.658106859 [W:onnxruntime:Default, telemetry_1ds.cc:600 operator()] Failed to persist telemetry device ID; using an in-memory identifier[m
+{
+  "input": [
+    {
+      "name": "data",
+      "shape": [
+        1,
+        3,
+        112,
+        112
+      ],
+      "type": "tensor(float)"
+    }
+  ],
+  "output": [
+    {
+      "name": "fc1",
+      "shape": [
+        1,
+        128
+      ],
+      "type": "tensor(float)"
+    }
+  ],
+  "aligned_shape": [
+    112,
+    112,
+    3
+  ],
+  "tensor_shape": [
+    1,
+    3,
+    112,
+    112
+  ],
+  "embedding_dimension": 128,
+  "embedding_norm": 1.0,
+  "finite": true,
+  "deterministic_exact": true,
+  "scope": "Synthetic constant pixels and synthetic landmarks; no face or accuracy evaluation",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "blocked_attempts": 0
+}

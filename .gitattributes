@@ -1,0 +1,6 @@
+# Keep captured tool output byte-for-byte, including upstream warning spacing.
+# Source code and ordinary documentation retain normal whitespace checks.
+docs/gates/G1/*_full_output.txt -text -whitespace
+docs/gates/G1/continuation/*_full_output.txt -text -whitespace
+docs/phase3/evidence/*_full_output.txt -text -whitespace
+docs/phase3/study_evidence/*_full_output.txt -text -whitespace
