@@ -49,22 +49,69 @@ def test_delete_nonexistent_user_returns_false(db_module):
 
 
 def test_admin_create_and_verify(db_module):
-    assert db_module.create_admin("admin1", "password123") is True
-    assert db_module.verify_admin("admin1", "password123") is True
+    assert db_module.create_admin("admin1", "StrongPassword123") is True
+    assert db_module.verify_admin("admin1", "StrongPassword123") is True
     assert db_module.verify_admin("admin1", "wrongpass") is False
+
+    conn = __import__("sqlite3").connect(db_module.DB_PATH)
+    stored_hash = conn.execute(
+        "SELECT password_hash FROM admins WHERE username='admin1'"
+    ).fetchone()[0]
+    conn.close()
+    assert stored_hash.startswith("pbkdf2_sha256$")
 
 
 def test_duplicate_admin_rejected(db_module):
-    db_module.create_admin("admin2", "password123")
-    assert db_module.create_admin("admin2", "password456") is False
+    db_module.create_admin("admin2", "StrongPassword123")
+    assert db_module.create_admin("admin2", "DifferentPassword456") is False
 
 
-def test_add_user_insert_or_replace_overwrites(db_module):
+def test_legacy_admin_hash_upgrades_after_successful_login(db_module):
+    import hashlib
+    import sqlite3
+
+    salt = "0123456789abcdef0123456789abcdef"
+    password = "LegacyPassword123"
+    legacy_hash = hashlib.sha256((password + salt).encode()).hexdigest()
+    conn = sqlite3.connect(db_module.DB_PATH)
+    conn.execute(
+        "INSERT INTO admins (username, password_hash, salt) VALUES (?, ?, ?)",
+        ("legacy-admin", legacy_hash, salt),
+    )
+    conn.commit()
+    conn.close()
+
+    assert db_module.verify_admin("legacy-admin", password) is True
+    conn = sqlite3.connect(db_module.DB_PATH)
+    upgraded = conn.execute(
+        "SELECT password_hash FROM admins WHERE username='legacy-admin'"
+    ).fetchone()[0]
+    conn.close()
+    assert upgraded.startswith("pbkdf2_sha256$")
+
+
+def test_local_admin_password_reset_requires_existing_account(db_module):
+    db_module.create_admin("recovery-admin", "InitialPassword123")
+    assert db_module.reset_admin_password("recovery-admin", "ReplacementPassword456") is True
+    assert db_module.verify_admin("recovery-admin", "ReplacementPassword456") is True
+    assert db_module.verify_admin("recovery-admin", "InitialPassword123") is False
+    assert db_module.reset_admin_password("missing-admin", "ReplacementPassword456") is False
+
+
+def test_admin_password_policy_is_enforced(db_module):
+    with pytest.raises(ValueError, match="at least"):
+        db_module.create_admin("weak-admin", "short")
+
+
+def test_add_user_rejects_duplicate_instead_of_silent_overwrite(db_module):
+    import sqlite3
+
     db_module.add_user("dave", np.ones(512, dtype=np.float32))
-    db_module.add_user("dave", np.zeros(512, dtype=np.float32))
+    with pytest.raises(sqlite3.IntegrityError):
+        db_module.add_user("dave", np.zeros(512, dtype=np.float32))
     users = {u["user_id"]: u for u in db_module.get_all_users()}
     assert len(users) == 1
-    assert users["dave"]["embedding"][0] == 0.0
+    assert users["dave"]["embedding"][0] == 1.0
 
 
 def test_legacy_template_is_preserved_but_marked_for_reenrollment(db_module):
@@ -87,9 +134,15 @@ def test_legacy_template_is_preserved_but_marked_for_reenrollment(db_module):
 
 def test_versioned_template_is_active_and_model_specific(db_module):
     embedding = np.ones(128, dtype=np.float32)
-    db_module.add_user(
+    db_module.persist_enrollment_template(
         "sface_user", embedding, embedding_dimension=128,
         model_name="opencv_sface_2021dec", pipeline_version="sface_v1",
+        model_sha256="a" * 64, n_enroll_images=3,
+        quality_summary={
+            "average_quality": 80,
+            "minimum_quality": 75,
+            "maximum_quality": 85,
+        },
     )
     user = db_module.get_all_users()[0]
     assert user["template_status"] == "ACTIVE"

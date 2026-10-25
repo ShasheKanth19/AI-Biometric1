@@ -26,14 +26,18 @@ IF NOT EXIST ".venv" (
     echo [INFO] Virtual environment exists.
 )
 
-:: 3. Install Dependencies
-echo [INFO] Installing/Updating dependencies...
-.venv\Scripts\python.exe -m pip install --upgrade pip
-.venv\Scripts\python.exe -m pip install onnxruntime opencv-python-headless scikit-learn python-pptx fastapi uvicorn requests python-multipart
+:: 3. Verify Dependencies (install only when the environment is incomplete)
+.venv\Scripts\python.exe -c "import cv2, fastapi, numpy, onnxruntime, sklearn, uvicorn, multipart" >nul 2>&1
 IF %ERRORLEVEL% NEQ 0 (
-    echo [ERROR] Failed to install dependencies.
-    pause
-    exit /b
+    echo [INFO] Installing missing dependencies...
+    .venv\Scripts\python.exe -m pip install onnxruntime opencv-python-headless scikit-learn python-pptx fastapi uvicorn requests python-multipart
+    IF !ERRORLEVEL! NEQ 0 (
+        echo [ERROR] Failed to install dependencies.
+        IF NOT "%BIOMETRIC_NO_PAUSE%"=="1" pause
+        exit /b 1
+    )
+) ELSE (
+    echo [OK] Python dependencies available.
 )
 
 :: 4. Download Models
@@ -44,27 +48,16 @@ IF %ERRORLEVEL% NEQ 0 (
     echo Please check models/ directory manually.
 )
 
-:: 5. Create Test Images
-echo [INFO] Creating test images...
-.venv\Scripts\python.exe scripts/create_test_images.py
-
-:: 6. Run Phase 1 Demo (CLI)
+:: 5. Run Combined Project (Server + Frontend)
 echo.
 echo ========================================================
-echo   Running Phase 1: CLI Demo
-echo ========================================================
-.venv\Scripts\python.exe scripts/demo_phase1_onnx.py --img1 samples/sample1.jpg --img2 samples/sample2.jpg
-
-:: 7. Run Combined Project (Server + Frontend)
-echo.
-echo ========================================================
-echo   Running Combined Project (Backend + React UI)
+echo   Running Combined Project (Backend + Web UI)
 echo ========================================================
 echo Starting server at http://127.0.0.1:8000
-echo The User Interface will open automatically in your browser...
+IF NOT "%BIOMETRIC_NO_BROWSER%"=="1" echo The User Interface will open automatically in your browser...
 echo [PRESS CTRL+C TO STOP SERVER]
 echo.
-start http://127.0.0.1:8000
-.venv\Scripts\python.exe -m uvicorn server.app:app --host 0.0.0.0 --port 8000 --reload
+IF NOT "%BIOMETRIC_NO_BROWSER%"=="1" start http://127.0.0.1:8000
+.venv\Scripts\python.exe -m uvicorn server.app:app --host 127.0.0.1 --port 8000
 
-pause
+IF NOT "%BIOMETRIC_NO_PAUSE%"=="1" pause

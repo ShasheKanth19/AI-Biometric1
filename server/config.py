@@ -16,7 +16,7 @@ class Config:
     EMBEDDING_MODEL_NAME = "opencv_sface_2021dec"
     DETECTOR_PROTO_PATH = os.path.join(MODELS_DIR, "deploy.prototxt")
     DETECTOR_MODEL_PATH = os.path.join(MODELS_DIR, "res10_300x300_ssd_iter_140000.caffemodel")
-    # YuNet supplies the five facial landmarks required by ArcFace.
+    # YuNet supplies the five facial landmarks used to align SFace input.
     LANDMARK_MODEL_PATH = os.path.join(MODELS_DIR, "face_detection_yunet_2023mar.onnx")
     HAAR_CASCADE_PATH = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
     
@@ -36,6 +36,10 @@ class Config:
     # Enrollment
     MIN_ENROLL_IMAGES = 3
     MAX_ENROLL_IMAGES = 5
+    # Enrollment integrity thresholds are separate from authentication. They
+    # remain unset until validated on authorized development data (G2).
+    WITHIN_ENROLLMENT_MIN_COSINE = None
+    CROSS_ID_NEAR_DUPLICATE_MIN_COSINE = None
     
     # Verification
     TOP_K = 5
@@ -73,6 +77,13 @@ class Config:
             errors.append(f"MIN_ENROLL_IMAGES must be >= 1, got {cls.MIN_ENROLL_IMAGES}")
         if cls.MAX_ENROLL_IMAGES < cls.MIN_ENROLL_IMAGES:
             errors.append("MAX_ENROLL_IMAGES must be >= MIN_ENROLL_IMAGES")
+        for name in (
+            "WITHIN_ENROLLMENT_MIN_COSINE",
+            "CROSS_ID_NEAR_DUPLICATE_MIN_COSINE",
+        ):
+            value = getattr(cls, name)
+            if value is not None and not (-1.0 <= value <= 1.0):
+                errors.append(f"{name} must be None or within [-1,1], got {value}")
         if cls.MARGIN_THRESHOLD < 0:
             errors.append(f"MARGIN_THRESHOLD must be >= 0, got {cls.MARGIN_THRESHOLD}")
         if not (0 <= cls.CONFIDENCE_LOW_THRESHOLD <= cls.CONFIDENCE_HIGH_THRESHOLD <= 1):

@@ -50,5 +50,8 @@ based on Windows G0 evidence have been applied on branch
   institution provide it.
 - “Secure authentication” claims beyond limited implemented functionality.
 
-No source, test, frontend, database, image, model, threshold or dependency was
-changed. No personal identifiers were added to the corrected status.
+No source, test, frontend, database, model, threshold or dependency was
+changed by this documentation review. The inherited commit `729819f` already
+tracks four synthetic `verify2.png` additions; their binary content was not
+altered during the review. No personal identifiers were added to the corrected
+status.

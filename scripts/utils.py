@@ -212,15 +212,34 @@ def is_valid_embedding(vec, expected_dim=512):
 def compute_centroid(embeddings):
     """
     Multi-image enrollment centroid (implementation_plan.md Section 15/32):
-    mean of valid embeddings, then re-L2-normalized.
+    L2-normalize each valid embedding, take their mean, then L2-normalize the
+    mean. Normalizing before aggregation prevents vector magnitude from
+    silently weighting one enrollment image more heavily than another.
     Raises ValueError if the input list is empty — callers must enforce
     the MIN_ENROLL_IMAGES gate before calling this.
     """
     if not embeddings:
         raise ValueError("compute_centroid requires at least one embedding")
-    stacked = np.stack([np.asarray(e, dtype=np.float32) for e in embeddings], axis=0)
+    normalized = []
+    expected_shape = None
+    for embedding in embeddings:
+        vector = np.asarray(embedding, dtype=np.float32)
+        if vector.ndim != 1 or not np.all(np.isfinite(vector)):
+            raise ValueError("compute_centroid requires finite 1-D embeddings")
+        if expected_shape is None:
+            expected_shape = vector.shape
+        elif vector.shape != expected_shape:
+            raise ValueError("compute_centroid requires equal embedding dimensions")
+        vector = l2_normalize(vector)
+        if np.linalg.norm(vector) == 0.0:
+            raise ValueError("compute_centroid rejects zero-norm embeddings")
+        normalized.append(vector)
+    stacked = np.stack(normalized, axis=0)
     mean_vec = np.mean(stacked, axis=0)
-    return l2_normalize(mean_vec)
+    centroid = l2_normalize(mean_vec)
+    if not np.all(np.isfinite(centroid)) or np.linalg.norm(centroid) == 0.0:
+        raise ValueError("compute_centroid produced a degenerate aggregate")
+    return centroid
 
 
 def search_top_k(query_emb, users, k=5, expected_dim=512):

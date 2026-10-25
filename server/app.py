@@ -2,11 +2,12 @@ import os
 import sys
 import time
 import uuid
+import hashlib
 import cv2
 import numpy as np
 import uvicorn
 from typing import List
-from fastapi import FastAPI, File, UploadFile, Form, HTTPException
+from fastapi import Depends, FastAPI, File, UploadFile, Form, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -35,11 +36,21 @@ from scripts.utils import (
 )
 from scripts.quality_assessment import assess_image_quality
 from server.database_utils import (
-    init_db, add_user, get_all_users, delete_user,
-    create_admin, verify_admin, user_exists,
+    init_db, get_all_users, delete_user, persist_enrollment_template,
+    admin_count, create_admin, password_policy_errors, verify_admin, user_exists,
+    EnrollmentSchemaRequiredError, ExistingActiveUserError,
+    ExactDuplicateTemplateError, NearDuplicateTemplateError,
 )
+from server.enrollment_integrity import EnrollmentPolicy, assess_within_enrollment
 from server.decision_engine import decide_authentication, NO_ENROLLED_USERS
-from server.logger import log_verification_attempt, log_enrollment_attempt
+from server.auth import (
+    clear_login_failures, current_admin, end_session, enforce_login_limit,
+    issue_session, record_login_failure, require_admin,
+)
+from server.logger import (
+    log_admin_action, log_verification_attempt, log_enrollment_attempt,
+    read_recent_activity,
+)
 from server.config import config
 from pydantic import BaseModel
 
@@ -54,10 +65,10 @@ app = FastAPI(title="AI Biometric Authentication API", version="1.0")
 # -----------------------------
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["http://127.0.0.1:8000", "http://localhost:8000"],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Content-Type"],
 )
 
 # -----------------------------
@@ -77,13 +88,14 @@ sess = None
 input_name = None
 detector = None
 landmark_detector = None
+model_sha256 = None
 
 # -----------------------------
 # Startup: Load DB + Models
 # -----------------------------
 @app.on_event("startup")
 def startup():
-    global sess, input_name, detector, landmark_detector
+    global sess, input_name, detector, landmark_detector, model_sha256
 
     print("[INFO] Validating configuration...")
     config.validate()
@@ -100,6 +112,11 @@ def startup():
     landmark_model_path = config.LANDMARK_MODEL_PATH
 
     sess, input_name = load_onnx(onnx_path)
+    digest = hashlib.sha256()
+    with open(onnx_path, "rb") as model_file:
+        for block in iter(lambda: model_file.read(1024 * 1024), b""):
+            digest.update(block)
+    model_sha256 = digest.hexdigest()
     detector = load_dnn_detector(proto_path, caffemodel_path)
     landmark_detector = load_landmark_detector(
         landmark_model_path,
@@ -113,7 +130,10 @@ def startup():
 # Utility: Read uploaded image
 # -----------------------------
 def read_image(file: UploadFile):
-    data = np.frombuffer(file.file.read(), np.uint8)
+    raw_bytes = file.file.read()
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="Empty image upload")
+    data = np.frombuffer(raw_bytes, np.uint8)
     return cv2.imdecode(data, cv2.IMREAD_COLOR)
 
 
@@ -149,7 +169,9 @@ def check_image_pipeline(img):
 
 
 @app.post("/check-image")
-async def check_image(image: UploadFile = File(...)):
+async def check_image(
+    image: UploadFile = File(...), _admin: str = Depends(require_admin)
+):
     """Preflight a photo using the same gates as enrollment and verification."""
     return {"filename": image.filename, **check_image_pipeline(read_image(image))}
 
@@ -157,7 +179,10 @@ async def check_image(image: UploadFile = File(...)):
 # ENROLL USER (multi-image, Section 15/17)
 # -----------------------------
 @app.post("/enroll")
-async def enroll(user_id: str = Form(...), images: List[UploadFile] = File(...)):
+async def enroll(
+    user_id: str = Form(...), images: List[UploadFile] = File(...),
+    _admin: str = Depends(require_admin),
+):
     request_id = str(uuid.uuid4())
     start = time.perf_counter()
     images_received = len(images)
@@ -241,15 +266,55 @@ async def enroll(user_id: str = Form(...), images: List[UploadFile] = File(...))
             extra={"per_image_quality": per_image_quality},
         )
 
-    centroid = compute_centroid(valid_embeddings)
-    add_user(
-        user_id, centroid,
-        embedding_dimension=config.EMBEDDING_DIMENSION,
-        model_name=config.EMBEDDING_MODEL_NAME,
-        pipeline_version=config.EMBEDDING_PIPELINE_VERSION,
-    )
-
     average_quality = round(sum(valid_quality_scores) / len(valid_quality_scores), 2)
+    integrity = assess_within_enrollment(
+        valid_embeddings,
+        expected_dim=config.EMBEDDING_DIMENSION,
+        policy=EnrollmentPolicy(
+            within_enrollment_min_cosine=config.WITHIN_ENROLLMENT_MIN_COSINE,
+            cross_id_near_duplicate_min_cosine=config.CROSS_ID_NEAR_DUPLICATE_MIN_COSINE,
+        ),
+    )
+    if integrity["status"] == "REJECT":
+        return fail(
+            400, integrity["reason"], images_used=images_used,
+            extra={"enrollment_integrity": integrity},
+        )
+
+    centroid = compute_centroid(valid_embeddings)
+    quality_summary = {
+        "average_quality": average_quality,
+        "minimum_quality": min(valid_quality_scores),
+        "maximum_quality": max(valid_quality_scores),
+    }
+    try:
+        persistence = persist_enrollment_template(
+            user_id, centroid,
+            embedding_dimension=config.EMBEDDING_DIMENSION,
+            model_name=config.EMBEDDING_MODEL_NAME,
+            pipeline_version=config.EMBEDDING_PIPELINE_VERSION,
+            model_sha256=model_sha256,
+            n_enroll_images=images_used,
+            quality_summary=quality_summary,
+            near_duplicate_min_cosine=config.CROSS_ID_NEAR_DUPLICATE_MIN_COSINE,
+        )
+    except ExistingActiveUserError:
+        return fail(409, "USER_ALREADY_EXISTS", images_used=images_used)
+    except ExactDuplicateTemplateError:
+        return fail(
+            409, "EXACT_DUPLICATE_TEMPLATE_REVIEW_REQUIRED", images_used=images_used,
+        )
+    except NearDuplicateTemplateError:
+        return fail(
+            409, "NEAR_DUPLICATE_TEMPLATE_REVIEW_REQUIRED", images_used=images_used,
+        )
+    except EnrollmentSchemaRequiredError:
+        return fail(
+            503, "ENROLLMENT_SCHEMA_MIGRATION_REQUIRED", images_used=images_used,
+        )
+    except (ValueError, RuntimeError):
+        return fail(500, "ENROLLMENT_PERSISTENCE_FAILED", images_used=images_used)
+
     latency_ms = (time.perf_counter() - start) * 1000
 
     log_enrollment_attempt(
@@ -268,6 +333,10 @@ async def enroll(user_id: str = Form(...), images: List[UploadFile] = File(...))
         "embedding_dimension": config.EMBEDDING_DIMENSION,
         "embedding_model": config.EMBEDDING_MODEL_NAME,
         "embedding_pipeline_version": config.EMBEDDING_PIPELINE_VERSION,
+        "model_sha256": model_sha256,
+        "enrollment_integrity": integrity,
+        "persistence_action": persistence["action"],
+        "cross_id_near_duplicate_policy": persistence["near_duplicate_policy"],
         "template_generated": True,
         "per_image_quality": per_image_quality,
         "request_id": request_id,
@@ -278,7 +347,9 @@ async def enroll(user_id: str = Form(...), images: List[UploadFile] = File(...))
 # VERIFY USER (Top-K + margin + confidence + decision engine, Section 17)
 # -----------------------------
 @app.post("/verify")
-async def verify(image: UploadFile = File(...)):
+async def verify(
+    image: UploadFile = File(...), _admin: str = Depends(require_admin)
+):
     request_id = str(uuid.uuid4())
     start = time.perf_counter()
 
@@ -396,7 +467,7 @@ async def verify(image: UploadFile = File(...)):
 # USERS API
 # -----------------------------
 @app.get("/users")
-def users():
+def users(_admin: str = Depends(require_admin)):
     data = get_all_users()
     return {
         "users": [u["user_id"] for u in data],
@@ -413,8 +484,9 @@ def users():
     }
 
 @app.delete("/users/{user_id}")
-def delete(user_id: str):
+def delete(user_id: str, admin: str = Depends(require_admin)):
     if delete_user(user_id):
+        log_admin_action("DELETE_USER", admin, target=user_id)
         return {"status": "DELETED"}
     raise HTTPException(404, "User not found")
 
@@ -422,21 +494,98 @@ def delete(user_id: str):
 # AUTHENTICATION
 # -----------------------------
 @app.post("/register_admin")
-async def register_admin(creds: LoginRequest):
-    if len(creds.password) < 8:
-        raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
-    
+async def register_admin(creds: LoginRequest, request: Request, response: Response):
+    errors = password_policy_errors(creds.password)
+    if errors:
+        raise HTTPException(status_code=400, detail=errors[0])
+    if admin_count() > 0:
+        raise HTTPException(status_code=403, detail="Administrator bootstrap is already complete")
+
     if create_admin(creds.username, creds.password):
-        return {"status": "success", "message": "Admin created"}
-    else:
-        raise HTTPException(status_code=400, detail="Username already exists")
+        issue_session(response, creds.username, secure=request.url.scheme == "https")
+        log_admin_action("BOOTSTRAP_ADMIN_CREATED", creds.username)
+        return {"status": "success", "message": "Administrator created", "user": creds.username}
+    raise HTTPException(status_code=400, detail="Unable to create administrator")
 
 @app.post("/login")
-async def login(creds: LoginRequest):
+async def login(creds: LoginRequest, request: Request, response: Response):
+    enforce_login_limit(request, creds.username)
     if verify_admin(creds.username, creds.password):
+        clear_login_failures(request, creds.username)
+        issue_session(response, creds.username, secure=request.url.scheme == "https")
+        log_admin_action("LOGIN", creds.username)
         return {"status": "success", "user": creds.username}
-    else:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+    record_login_failure(request, creds.username)
+    raise HTTPException(status_code=401, detail="Invalid credentials")
+
+
+@app.get("/auth/status")
+async def auth_status(request: Request):
+    username = current_admin(request)
+    return {
+        "authenticated": username is not None,
+        "user": username,
+        "bootstrap_required": admin_count() == 0,
+        "session_storage": "HTTP_ONLY_COOKIE",
+    }
+
+
+@app.post("/logout")
+async def logout(request: Request, response: Response):
+    username = current_admin(request)
+    end_session(request, response)
+    if username:
+        log_admin_action("LOGOUT", username)
+    return {"status": "success"}
+
+
+@app.get("/recovery-info")
+async def recovery_info():
+    return {
+        "method": "LOCAL_ADMINISTRATOR_CLI",
+        "email_recovery_configured": False,
+        "instructions": (
+            "On the authorized application host, stop the server and run "
+            ".venv\\Scripts\\python.exe scripts\\reset_admin_password.py "
+            "--username YOUR_ADMIN, then restart the application."
+        ),
+    }
+
+
+@app.get("/system-info")
+async def system_info(_admin: str = Depends(require_admin)):
+    templates = get_all_users()
+    compatible = [
+        template for template in templates
+        if template.get("template_status") == "ACTIVE"
+        and template.get("embedding_dimension") == config.EMBEDDING_DIMENSION
+        and template.get("model_name") == config.EMBEDDING_MODEL_NAME
+        and template.get("pipeline_version") == config.EMBEDDING_PIPELINE_VERSION
+        and is_valid_embedding(
+            template.get("embedding"), expected_dim=config.EMBEDDING_DIMENSION
+        )
+    ]
+    return {
+        "identity_count": len(templates),
+        "compatible_template_count": len(compatible),
+        "legacy_or_incompatible_template_count": len(templates) - len(compatible),
+        "embedding_model": config.EMBEDDING_MODEL_NAME,
+        "embedding_dimension": config.EMBEDDING_DIMENSION,
+        "embedding_pipeline_version": config.EMBEDDING_PIPELINE_VERSION,
+        "detector_model": "yunet_2023mar",
+        "match_threshold": config.MATCH_THRESHOLD,
+        "enrollment_image_min": config.MIN_ENROLL_IMAGES,
+        "enrollment_image_max": config.MAX_ENROLL_IMAGES,
+        "camera_capture_is_liveness": False,
+    }
+
+
+@app.get("/activity")
+async def activity(
+    limit: int = Query(default=25, ge=1, le=100),
+    _admin: str = Depends(require_admin),
+):
+    return {"events": read_recent_activity(limit=limit)}
 
 # -----------------------------
 # Run server

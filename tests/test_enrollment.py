@@ -6,14 +6,35 @@ database and loads those models.
 """
 import io
 import pytest
+from pathlib import Path
 from fastapi.testclient import TestClient
 from server.app import app
 
 @pytest.fixture(scope="module")
-def client():
-    """Use FastAPI's TestClient context manager so lifespan hooks run."""
-    with TestClient(app) as test_client:
-        yield test_client
+def client(tmp_path_factory):
+    """Use a synthetic DB and authenticate without touching the project DB."""
+    import server.database_utils as dbu
+    import server.logger as log_module
+    from server.auth import clear_auth_state
+
+    original_path = dbu.DB_PATH
+    original_log_path = log_module.LOG_FILE
+    dbu.DB_PATH = str(tmp_path_factory.mktemp("enroll-db") / "embeddings.db")
+    log_module.configure_log_file(tmp_path_factory.mktemp("enroll-log") / "auth.log")
+    clear_auth_state()
+    dbu.init_db()
+    dbu.create_admin("test-admin", "StrongTestPassword123")
+    try:
+        with TestClient(app) as test_client:
+            login = test_client.post(
+                "/login", json={"username": "test-admin", "password": "StrongTestPassword123"}
+            )
+            assert login.status_code == 200
+            yield test_client
+    finally:
+        clear_auth_state()
+        dbu.DB_PATH = original_path
+        log_module.configure_log_file(original_log_path)
 
 
 def make_image_bytes():
@@ -38,52 +59,32 @@ def test_enroll_rejects_more_than_5_images(client):
 
 
 def test_enroll_rejects_duplicate_user(client):
-    import os
-    sample_path = "C:\\AI-Biometric\\biometric_auth\\samples\\face1.png"
-    if not os.path.exists(sample_path):
-        pytest.skip("samples/face1.png not present in this environment")
-    
-    with TestClient(app) as client:
-        # We need 3 images to enroll
-        files = []
-        # Open the file multiple times to have separate file pointers
-        f1 = open(sample_path, "rb")
-        f2 = open(sample_path, "rb")
-        f3 = open(sample_path, "rb")
-        
-        files = [
-            ("images", ("face1_1.png", f1, "image/png")),
-            ("images", ("face1_2.png", f2, "image/png")),
-            ("images", ("face1_3.png", f3, "image/png"))
+    fixture_dir = Path("examples/five_person_demo/synthetic_demo_person_01")
+    sample_paths = [fixture_dir / f"enroll_{index}.png" for index in range(1, 4)]
+    if not all(path.exists() for path in sample_paths):
+        pytest.skip("synthetic enrollment fixtures are unavailable")
+
+    def files_for_request():
+        return [
+            ("images", (path.name, path.open("rb"), "image/png"))
+            for path in sample_paths
         ]
-        
-        # We might need to make sure the user doesn't already exist from a previous test run
-        from server.database_utils import delete_user
-        delete_user("duplicate_test_user")
-        
-        # First enroll
-        resp1 = client.post("/enroll", data={"user_id": "duplicate_test_user"}, files=files)
-        assert resp1.status_code == 200
-        
-        # Reset file pointers
-        f1.seek(0)
-        f2.seek(0)
-        f3.seek(0)
-        
-        # Second enroll, should fail
-        files = [
-            ("images", ("face1_1.png", f1, "image/png")),
-            ("images", ("face1_2.png", f2, "image/png")),
-            ("images", ("face1_3.png", f3, "image/png"))
-        ]
-        resp2 = client.post("/enroll", data={"user_id": "duplicate_test_user"}, files=files)
-        assert resp2.status_code == 409
-        
-        # Cleanup
-        f1.close()
-        f2.close()
-        f3.close()
-        delete_user("duplicate_test_user")
+
+    files = files_for_request()
+    try:
+        first = client.post("/enroll", data={"user_id": "duplicate_test_user"}, files=files)
+    finally:
+        for _, (_, handle, _) in files:
+            handle.close()
+    assert first.status_code == 200
+
+    files = files_for_request()
+    try:
+        second = client.post("/enroll", data={"user_id": "duplicate_test_user"}, files=files)
+    finally:
+        for _, (_, handle, _) in files:
+            handle.close()
+    assert second.status_code == 409
 
 
 def test_enroll_no_database_write_on_failure(client):

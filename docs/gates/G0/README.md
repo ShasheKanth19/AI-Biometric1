@@ -1,9 +1,13 @@
 # G0 evidence for review
 
 This directory preserves the G0 audit of source commit
-`394a5a4d1b1c9f5c01764353026901c5283cfcdf`. It adds review artifacts only;
-application code, production data, thresholds and the tracked
-`PROJECT_STATUS.md` are unchanged.
+`394a5a4d1b1c9f5c01764353026901c5283cfcdf`. The raw evidence artifacts remain
+unchanged. A later, approved documentation-only follow-up on
+`gate-G0-doc-corrections` updated `PROJECT_STATUS.md` and related status
+documents from the Windows G0 evidence; this documentation review did not
+change application code, production data, thresholds, tests, models, or
+dependencies. Four synthetic `verify2.png` files are existing tracked
+additions in inherited commit `729819f`; they were not altered by the review.
 
 Start with:
 
@@ -12,8 +16,11 @@ Start with:
 - [PROJECT_STATUS_PROPOSAL.md](PROJECT_STATUS_PROPOSAL.md)
 - [DOCUMENTATION_CONTRADICTIONS.csv](DOCUMENTATION_CONTRADICTIONS.csv)
 
-The proposal is not an applied rewrite. G1–G6 remain unstarted. Approving this
-evidence does not authorize database changes, threshold changes or later gates.
+The proposal was applied only as evidence-backed documentation corrections on
+`gate-G0-doc-corrections`; see
+`PROPOSED_DOCUMENTATION_CORRECTIONS.md`. G1–G6 remain unstarted. That approval
+does not authorize database changes, threshold changes, research use of the
+local records or sample image, or later gates.
 
 The captured reports refer to the original cloud evidence directory and its
 isolated checkout. Claims that Git status was clean and no repository files

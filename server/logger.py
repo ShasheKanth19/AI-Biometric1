@@ -4,7 +4,9 @@ from datetime import datetime
 import os
 from server.config import config, BASE_DIR
 
-LOG_FILE = os.path.join(BASE_DIR, "outputs", "auth.log")
+LOG_FILE = os.environ.get(
+    "BIOMETRIC_LOG_PATH", os.path.join(BASE_DIR, "outputs", "auth.log")
+)
 
 def get_logger():
     logger = logging.getLogger("BiometricAuth")
@@ -18,6 +20,23 @@ def get_logger():
     return logger
 
 logger = get_logger()
+
+
+PUBLIC_ACTIVITY_FIELDS = {
+    "timestamp", "endpoint", "authentication_decision", "authentication_reason",
+    "best_user", "quality_status", "latency_ms", "user_id", "images_received",
+    "images_used", "template_generated", "reason", "action", "actor", "target",
+}
+
+
+def configure_log_file(path):
+    """Redirect structured logging, primarily for isolated test execution."""
+    global LOG_FILE, logger
+    for handler in list(logger.handlers):
+        handler.close()
+        logger.removeHandler(handler)
+    LOG_FILE = os.fspath(path)
+    logger = get_logger()
 
 def log_auth_attempt(user, similarity, confidence, quality, decision, reason, exec_time):
     log_data = {
@@ -82,3 +101,36 @@ def log_enrollment_attempt(request_id, user_id, images_received, images_used,
         "latency_ms": latency_ms,
     }
     logger.info(json.dumps(log_data))
+
+
+def log_admin_action(action, actor, target=None, reason=None):
+    """Log scalar administrator activity without credentials or biometric data."""
+    logger.info(json.dumps({
+        "timestamp": datetime.now().isoformat(),
+        "endpoint": "/admin",
+        "action": action,
+        "actor": actor,
+        "target": target,
+        "reason": reason,
+    }))
+
+
+def read_recent_activity(limit=25):
+    """Return an allow-listed view of recent structured activity records."""
+    if not os.path.exists(LOG_FILE):
+        return []
+    events = []
+    with open(LOG_FILE, "r", encoding="utf-8", errors="replace") as handle:
+        lines = handle.readlines()
+    for line in reversed(lines):
+        payload = line.split(" - ", 1)[-1].strip()
+        try:
+            record = json.loads(payload)
+        except (TypeError, json.JSONDecodeError):
+            continue
+        event = {key: record.get(key) for key in PUBLIC_ACTIVITY_FIELDS if key in record}
+        if event:
+            events.append(event)
+        if len(events) >= limit:
+            break
+    return events

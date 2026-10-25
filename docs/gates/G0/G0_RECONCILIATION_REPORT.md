@@ -6,7 +6,8 @@ Audited commit: `eda74b3d950de4930734ebb58208340c0e3277c8`
 
 Branch: `gate-G0-local-reconciliation`
 
-**Gate result: evidence reconciled; G0 approval remains required. G1–G6 have not started.**
+**Gate result: G0 reconciliation closed for source-of-truth and documentation
+scope. Provenance/consent remain unresolved; G1–G6 have not started.**
 
 **Documentation-only follow-up:** after the audit, the user approved the
 evidence-backed documentation corrections. They were applied on the existing
@@ -19,7 +20,10 @@ was performed.
 
 This report reconciles cloud audit commit `394a5a4` with the Windows checkout.
 No application code, model, configured database, threshold, schema, participant image,
-or credential was changed. Four untracked synthetic `verify2.png` files were preserved.
+or credential was changed during the audit. Four synthetic `verify2.png` files
+were present as local work at audit time; they are tracked additions in the
+inherited documentation-correction commit `729819f`, but were not altered by
+this documentation review.
 
 ## Verified findings
 
@@ -32,7 +36,7 @@ or credential was changed. Four untracked synthetic `verify2.png` files were pre
 | Database | Original and backup SHA-256: `e0e42640ecef931d055f0a9bb54a46f9a26bc0cd0ba446f763bc3de2a5630841`; unchanged through validation. |
 | Windows DB | 12 template rows: 9 compatible active 128-D SFace templates, 3 legacy 512-D templates, and one exact duplicate pair. This is not a distinct-person count. |
 | Tests | 69 selected tests passed in an isolated source copy, exit 0, with two warnings; the production hash was unchanged. |
-| Upload handling | A zero-byte `/verify` upload returns HTTP 500 in isolation. |
+| Upload handling at G0 | A zero-byte `/verify` upload returned HTTP 500 in isolation. A separate post-G0 request-boundary fix is recorded in `RESEARCH_EXECUTION_STATE.md`. |
 
 ## Cloud versus Windows evidence
 
@@ -113,5 +117,5 @@ than silently presented as current facts. See
 Documentation-only corrections have been approved and applied. Provide the
 origin and documented-consent status of the 12 Windows template rows and
 `samples/face1.png` before any research use; keep them out of experiments and
-paper materials until then. G0 overall approval remains pending. Do not begin
-G1 without separate approval.
+paper materials until then. G0 reconciliation is closed, but do not begin G1
+without separate approval.

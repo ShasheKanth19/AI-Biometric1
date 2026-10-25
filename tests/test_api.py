@@ -8,25 +8,79 @@ import io
 import pytest
 import cv2
 import numpy as np
+from pathlib import Path
 from fastapi.testclient import TestClient
 from server.app import app
 
 @pytest.fixture(scope="module")
-def client():
-    """Use FastAPI's TestClient context manager so lifespan hooks run."""
-    with TestClient(app) as test_client:
-        yield test_client
+def client(tmp_path_factory):
+    """Use a synthetic DB and authenticate without touching the project DB."""
+    import server.database_utils as dbu
+    import server.logger as log_module
+    from server.auth import clear_auth_state
+
+    original_path = dbu.DB_PATH
+    original_log_path = log_module.LOG_FILE
+    dbu.DB_PATH = str(tmp_path_factory.mktemp("api-db") / "embeddings.db")
+    log_module.configure_log_file(tmp_path_factory.mktemp("api-log") / "auth.log")
+    clear_auth_state()
+    dbu.init_db()
+    dbu.create_admin("test-admin", "StrongTestPassword123")
+    try:
+        with TestClient(app) as test_client:
+            login = test_client.post(
+                "/login", json={"username": "test-admin", "password": "StrongTestPassword123"}
+            )
+            assert login.status_code == 200
+            yield test_client
+    finally:
+        clear_auth_state()
+        dbu.DB_PATH = original_path
+        log_module.configure_log_file(original_log_path)
 
 
-# ---------- regression: admin auth (unchanged in Phase 1) ----------
+# ---------- administrator authentication and authorization ----------
 def test_register_admin_short_password_rejected(client):
     resp = client.post("/register_admin", json={"username": "u1", "password": "short"})
     assert resp.status_code == 400
 
 
+def test_register_admin_is_bootstrap_only(client):
+    resp = client.post(
+        "/register_admin",
+        json={"username": "second-admin", "password": "AnotherStrongPassword123"},
+    )
+    assert resp.status_code == 403
+
+
 def test_login_wrong_credentials_rejected(client):
     resp = client.post("/login", json={"username": "nonexistent", "password": "wrongpass1"})
     assert resp.status_code == 401
+
+
+def test_login_valid_credentials_establishes_http_only_session(client):
+    response = client.post(
+        "/login", json={"username": "test-admin", "password": "StrongTestPassword123"}
+    )
+    assert response.status_code == 200
+    assert "HttpOnly" in response.headers["set-cookie"]
+    status = client.get("/auth/status")
+    assert status.json()["authenticated"] is True
+
+
+def test_protected_api_rejects_unauthenticated_client():
+    with TestClient(app) as anonymous:
+        assert anonymous.get("/users").status_code == 401
+        assert anonymous.get("/system-info").status_code == 401
+
+
+def test_recovery_info_uses_local_cli_not_fake_email(client):
+    response = client.get("/recovery-info")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["method"] == "LOCAL_ADMINISTRATOR_CLI"
+    assert body["email_recovery_configured"] is False
+    assert "reset_admin_password.py" in body["instructions"]
 
 
 # ---------- regression: users listing/deletion (unchanged) ----------
@@ -55,10 +109,9 @@ def test_verify_empty_db_returns_no_enrolled_users(client, empty_db):
     """
     Given an empty DB, the /verify endpoint should return NO_ENROLLED_USERS.
     """
-    import os
-    sample_path = "C:\\AI-Biometric\\biometric_auth\\samples\\face1.png"
-    if not os.path.exists(sample_path):
-        pytest.skip("samples/face1.png not present in this environment")
+    sample_path = Path("examples/five_person_demo/synthetic_demo_person_01/verify.png")
+    if not sample_path.exists():
+        pytest.skip("synthetic verification fixture is unavailable")
     
     with open(sample_path, "rb") as f:
         resp = client.post("/verify", files={"image": ("face1.png", f, "image/png")})
@@ -74,10 +127,9 @@ def test_verify_response_has_required_phase1_fields(client):
     the /verify response must contain every Phase 1 contract field.
     Requires a real sample face image at samples/sample1.jpg.
     """
-    import os
-    sample_path = "C:\\AI-Biometric\\biometric_auth\\samples\\face1.png"
-    if not os.path.exists(sample_path):
-        pytest.skip("samples/face1.png not present in this environment")
+    sample_path = Path("examples/five_person_demo/synthetic_demo_person_01/verify.png")
+    if not sample_path.exists():
+        pytest.skip("synthetic verification fixture is unavailable")
     with open(sample_path, "rb") as f:
         resp = client.post("/verify", files={"image": ("face1.png", f, "image/png")})
     assert resp.status_code == 200
@@ -102,6 +154,15 @@ def test_verify_rejects_corrupt_image_upload(client):
     )
     assert response.status_code == 400
     assert response.json()["detail"] == "Invalid image"
+
+
+def test_verify_rejects_empty_image_upload(client):
+    response = client.post(
+        "/verify",
+        files={"image": ("empty.png", io.BytesIO(b""), "image/png")},
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Empty image upload"
 
 
 def test_verify_rejects_image_with_no_face(client):

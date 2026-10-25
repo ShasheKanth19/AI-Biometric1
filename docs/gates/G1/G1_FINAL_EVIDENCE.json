@@ -1,0 +1,86 @@
+{
+  "evidence_date": "2026-10-25",
+  "gate": "G1_TEMPLATE_INTEGRITY_AND_ENROLLMENT_CORRECTNESS",
+  "outcome": "ENGINEERING_COMPLETE_GATE_BLOCKED",
+  "source_state": {
+    "branch": "gate-G0-doc-corrections",
+    "head": "729819f7e810c30deaf86273715f52eea7616306",
+    "working_tree_preserved": true,
+    "commit_push_merge_performed": false
+  },
+  "models": {
+    "recognition_identifier": "opencv_sface_2021dec",
+    "recognition_sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+    "landmark_identifier": "yunet_2023mar",
+    "landmark_sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+    "pipeline_identifier": "sface_5pt_aligned_raw_bgr_v1",
+    "embedding_dimension": 128
+  },
+  "database_evidence": {
+    "original_path": "outputs/embeddings.db",
+    "original_sha256_before": "0992e4555ee027f847c180c9a76b59de9d17fbc9a96971eae3d1946a894e0c66",
+    "original_sha256_after": "0992e4555ee027f847c180c9a76b59de9d17fbc9a96971eae3d1946a894e0c66",
+    "original_logical_users_sha256": "f6c2756d602b3ff0a30049c946d353f2e1bf7b8568d1504f6f47519ddd858ec4",
+    "baseline_backup_path": "C:/AI-Biometric/g1-private-20261025/embeddings.g1-baseline.db",
+    "baseline_backup_sha256": "7a6759fe3fd39791ee3e9d89ede4241801842aaab4c96173de8310b9740d2720",
+    "baseline_logical_users_sha256": "f6c2756d602b3ff0a30049c946d353f2e1bf7b8568d1504f6f47519ddd858ec4",
+    "migration_trial_sha256_before": "7a6759fe3fd39791ee3e9d89ede4241801842aaab4c96173de8310b9740d2720",
+    "migration_trial_sha256_after": "ba91ac0b10d634eda9c7d8e1fdcae2cdb762c49aad444f644807d450ff40677f",
+    "injected_failure_rollback_sha256": "7a6759fe3fd39791ee3e9d89ede4241801842aaab4c96173de8310b9740d2720",
+    "restored_copy_sha256": "7a6759fe3fd39791ee3e9d89ede4241801842aaab4c96173de8310b9740d2720",
+    "integrity_checks": "ok",
+    "row_count_before": 12,
+    "row_count_after_copy_migration": 12,
+    "metadata_non_null_after_copy_migration": 0,
+    "migration_second_run": "NO_OP"
+  },
+  "template_classification": {
+    "declared_compatible_active": 9,
+    "legacy_or_inactive": 3,
+    "invalid": 0,
+    "finite_nonzero": 12,
+    "l2_normalized": 12,
+    "exact_duplicate_groups": 1,
+    "exact_duplicate_pairs": 1,
+    "near_duplicate_nonidentical_pairs_above_0_999": 0,
+    "historical_provenance_unknown": 12
+  },
+  "policy_state": {
+    "exact_cross_id_duplicate": "ENFORCED_WITHOUT_SIMILARITY_THRESHOLD",
+    "within_enrollment_min_cosine": "NOT_CONFIGURED_REQUIRES_AUTHORIZED_CALIBRATION",
+    "cross_id_near_duplicate_min_cosine": "NOT_CONFIGURED_REQUIRES_AUTHORIZED_CALIBRATION",
+    "authentication_threshold_reused": false
+  },
+  "tests": {
+    "focused": {
+      "passed": 64,
+      "warnings": 2
+    },
+    "final_safe_suite": {
+      "passed": 106,
+      "deselected_blocked": 3,
+      "failed": 0,
+      "skipped": 0,
+      "xfailed": 0,
+      "warnings": 2,
+      "duration_seconds": 14.90
+    },
+    "root_discovery_attempt": {
+      "tests_run": 0,
+      "collection_errors": 2,
+      "cause": "inaccessible historical temporary directories under outputs"
+    }
+  },
+  "unresolved": [
+    "historical_database provenance and consent",
+    "historical exact-duplicate cause and disposition",
+    "validated within-enrollment similarity policy",
+    "validated cross-ID near-duplicate policy",
+    "production metadata schema migration approval"
+  ],
+  "privacy": {
+    "identifiers_published": false,
+    "embeddings_published": false,
+    "unresolved_images_used": false
+  }
+}
