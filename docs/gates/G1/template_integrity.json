@@ -1,0 +1,146 @@
+{
+  "sqlite_integrity_check": [
+    "ok"
+  ],
+  "columns": [
+    "user_id",
+    "embedding",
+    "created_at",
+    "embedding_dimension",
+    "model_name",
+    "pipeline_version",
+    "template_status",
+    "updated_at"
+  ],
+  "row_count": 5,
+  "classification_counts": {
+    "COMPATIBLE_DECLARED": 5
+  },
+  "declared_active_count": 5,
+  "model_hash_linkage_unknown_count": 5,
+  "templates": [
+    {
+      "row_id": "P001",
+      "classification": "COMPATIBLE_DECLARED",
+      "actual_dimension": 128,
+      "stored_dimension": 128,
+      "numeric_error": null,
+      "norm": 0.9999999895383483,
+      "unit_norm_tolerance_1e_3": true,
+      "stored_active": true,
+      "declared_contract_matches": true,
+      "missing_metadata": [
+        "model_sha256",
+        "n_enroll_images",
+        "quality_summary"
+      ],
+      "model_hash_linkage": "UNKNOWN",
+      "consent_and_source_provenance": "UNKNOWN"
+    },
+    {
+      "row_id": "P002",
+      "classification": "COMPATIBLE_DECLARED",
+      "actual_dimension": 128,
+      "stored_dimension": 128,
+      "numeric_error": null,
+      "norm": 0.9999999733504693,
+      "unit_norm_tolerance_1e_3": true,
+      "stored_active": true,
+      "declared_contract_matches": true,
+      "missing_metadata": [
+        "model_sha256",
+        "n_enroll_images",
+        "quality_summary"
+      ],
+      "model_hash_linkage": "UNKNOWN",
+      "consent_and_source_provenance": "UNKNOWN"
+    },
+    {
+      "row_id": "P003",
+      "classification": "COMPATIBLE_DECLARED",
+      "actual_dimension": 128,
+      "stored_dimension": 128,
+      "numeric_error": null,
+      "norm": 1.0000000147385841,
+      "unit_norm_tolerance_1e_3": true,
+      "stored_active": true,
+      "declared_contract_matches": true,
+      "missing_metadata": [
+        "model_sha256",
+        "n_enroll_images",
+        "quality_summary"
+      ],
+      "model_hash_linkage": "UNKNOWN",
+      "consent_and_source_provenance": "UNKNOWN"
+    },
+    {
+      "row_id": "P004",
+      "classification": "COMPATIBLE_DECLARED",
+      "actual_dimension": 128,
+      "stored_dimension": 128,
+      "numeric_error": null,
+      "norm": 1.0000000238416415,
+      "unit_norm_tolerance_1e_3": true,
+      "stored_active": true,
+      "declared_contract_matches": true,
+      "missing_metadata": [
+        "model_sha256",
+        "n_enroll_images",
+        "quality_summary"
+      ],
+      "model_hash_linkage": "UNKNOWN",
+      "consent_and_source_provenance": "UNKNOWN"
+    },
+    {
+      "row_id": "P005",
+      "classification": "COMPATIBLE_DECLARED",
+      "actual_dimension": 128,
+      "stored_dimension": 128,
+      "numeric_error": null,
+      "norm": 0.9999999780136152,
+      "unit_norm_tolerance_1e_3": true,
+      "stored_active": true,
+      "declared_contract_matches": true,
+      "missing_metadata": [
+        "model_sha256",
+        "n_enroll_images",
+        "quality_summary"
+      ],
+      "model_hash_linkage": "UNKNOWN",
+      "consent_and_source_provenance": "UNKNOWN"
+    }
+  ],
+  "exact_duplicate_pairs": [],
+  "near_duplicate_pairs_gt_0_999_including_exact": [],
+  "audit_only_cutoffs": {
+    "unit_norm_absolute_tolerance": 0.001,
+    "near_duplicate_cosine": 0.999
+  },
+  "remediation": "NONE; no approved remediation applied",
+  "privacy": "P-IDs are row labels only; no identity or enrollment provenance inferred",
+  "source": "/workspace/AI-Biometric1/outputs/embeddings.db",
+  "copy": "/workspace/g1-template-integrity-20261025/final_snapshot/private_snapshot.db",
+  "contract": {
+    "EMBEDDING_MODEL_NAME": "opencv_sface_2021dec",
+    "EMBEDDING_DIMENSION": 128,
+    "EMBEDDING_PIPELINE_VERSION": "sface_5pt_aligned_raw_bgr_v1"
+  },
+  "copy_sha256_before": "e003bff39153904dea60228f2a64243220340cb38087efccf262837721c4b6e1",
+  "copy_sha256_after": "e003bff39153904dea60228f2a64243220340cb38087efccf262837721c4b6e1",
+  "copy_unchanged": true,
+  "scope": "Supplied repository and database only; no claims about other checkouts",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "sqlite": "3.53.1",
+  "config_sha256": "37c47ff5c2ee18ff35c7b53faa4f07e3c305f3699536ee1c1e12df3a69122dd3",
+  "model_artifact_sha256": {
+    "face_detection_yunet_2023mar.onnx": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+    "face_recognition_sface_2021dec.onnx": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79"
+  },
+  "source_hashes_before": {
+    "embeddings.db": "d98534fec1adc3b3655927e55f0fb6232686b76fef596c5f9cd367da268d8260"
+  },
+  "source_hashes_after": {
+    "embeddings.db": "d98534fec1adc3b3655927e55f0fb6232686b76fef596c5f9cd367da268d8260"
+  },
+  "source_unchanged": true
+}

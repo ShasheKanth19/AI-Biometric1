@@ -1,0 +1,39 @@
+{
+  "scope": "Copy-only rehearsal; original and runtime code unmodified",
+  "added_nullable_columns": [
+    "model_sha256",
+    "n_enroll_images",
+    "quality_summary"
+  ],
+  "second_migration_added_columns": [],
+  "old_schema_columns_and_all_table_contents_preserved": true,
+  "new_historical_metadata_remains_null": true,
+  "migrated_integrity_check": [
+    "ok"
+  ],
+  "restore_schema_equal": true,
+  "restore_all_table_contents_equal": true,
+  "restored_integrity_check": [
+    "ok"
+  ],
+  "backup_sha256_before": "e003bff39153904dea60228f2a64243220340cb38087efccf262837721c4b6e1",
+  "backup_sha256_after": "e003bff39153904dea60228f2a64243220340cb38087efccf262837721c4b6e1",
+  "migrated_copy_sha256_before": "e003bff39153904dea60228f2a64243220340cb38087efccf262837721c4b6e1",
+  "migrated_copy_sha256_after": "172c9036a0a055d513074743926cdd3e2b649a8cebcbbab0b927017547e4cbfe",
+  "restored_copy_sha256": "e003bff39153904dea60228f2a64243220340cb38087efccf262837721c4b6e1",
+  "sqlite_version": "3.53.1",
+  "copy_paths": {
+    "backup": "/workspace/g1-template-integrity-20261025/migration_trial/private_backup.db",
+    "migrated": "/workspace/g1-template-integrity-20261025/migration_trial/private_migrated.db",
+    "restored": "/workspace/g1-template-integrity-20261025/migration_trial/private_restored.db"
+  },
+  "no_status_or_template_updates": true,
+  "unknown_model_and_consent_provenance_not_backfilled": true,
+  "source_hashes_before": {
+    "embeddings.db": "d98534fec1adc3b3655927e55f0fb6232686b76fef596c5f9cd367da268d8260"
+  },
+  "source_hashes_after": {
+    "embeddings.db": "d98534fec1adc3b3655927e55f0fb6232686b76fef596c5f9cd367da268d8260"
+  },
+  "source_unchanged": true
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "systems": ["B0", "B1", "B2", "B3"],
+  "enrollment_sizes": [3, 5],
+  "quality_policy": "current_pipeline_provisional",
+  "seed": 0,
+  "bootstrap_resamples": 1000,
+  "decision_policy": {
+    "margin_threshold": 0.1,
+    "confidence_low": 0.5,
+    "confidence_high": 0.75,
+    "margin_cap": 0.3,
+    "weight_similarity": 0.5,
+    "weight_margin": 0.3,
+    "weight_quality": 0.2
+  }
+}

@@ -1,0 +1,51 @@
+[
+  {
+    "command": [
+      "/workspace/AI-Biometric1/.venv/bin/python",
+      "-m",
+      "scripts.dataset_protocol",
+      "--root",
+      "/workspace/phase3-preparation-20261025/focused_tmp/test_validate_freeze_verify_an0/private",
+      "--manifest",
+      "/workspace/phase3-preparation-20261025/focused_tmp/test_validate_freeze_verify_an0/private/manifest.csv",
+      "--authorization",
+      "/workspace/phase3-preparation-20261025/focused_tmp/test_validate_freeze_verify_an0/private/authorization.json",
+      "--freeze",
+      "/workspace/phase3-preparation-20261025/cli_split.json",
+      "--seed",
+      "0"
+    ],
+    "exit_code": 0,
+    "synthetic_only": true
+  },
+  {
+    "command": [
+      "/workspace/AI-Biometric1/.venv/bin/python",
+      "-m",
+      "scripts.dataset_protocol",
+      "--root",
+      "/workspace/phase3-preparation-20261025/focused_tmp/test_validate_freeze_verify_an0/private",
+      "--manifest",
+      "/workspace/phase3-preparation-20261025/focused_tmp/test_validate_freeze_verify_an0/private/manifest.csv",
+      "--authorization",
+      "/workspace/phase3-preparation-20261025/focused_tmp/test_validate_freeze_verify_an0/private/authorization.json",
+      "--verify-split",
+      "/workspace/phase3-preparation-20261025/cli_split.json"
+    ],
+    "exit_code": 0,
+    "synthetic_only": true
+  },
+  {
+    "command": [
+      "/workspace/AI-Biometric1/.venv/bin/python",
+      "-m",
+      "scripts.verification_metrics",
+      "--scores",
+      "/workspace/phase3-preparation-20261025/focused_tmp/test_csv_exclusive_output_and_0/scores.csv",
+      "--out",
+      "/workspace/phase3-preparation-20261025/synthetic_cli_metrics.json"
+    ],
+    "exit_code": 0,
+    "synthetic_only": true
+  }
+]
